@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#5735a2">
+<meta name="description" content="SainsLab — laboratorium belajar sains digital. Pelajari fisika, biologi, dan kimia bertingkat, lalu uji pemahamanmu.">
+<title>SainsLab — Laboratorium Belajar Sains</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236744ba'/%3E%3Cg fill='none' stroke='white' stroke-width='3'%3E%3Cellipse cx='32' cy='32' rx='22' ry='9'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(120 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4' fill='%23d8f38d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#f8f7fc; --surface:#ffffff; --ink:#211834; --muted:#5d536e; --faint:#7d7290;
+  --line:#eae4f2; --line-soft:#f0ecf6; --field:#e5dfee;
+  --brand:#6744ba; --brand-deep:#5735a2; --brand-ink:#3f2a75; --brand-soft:#eee8fb; --brand-softer:#f5f1fb;
+  --hero-a:#29174c; --hero-b:#422471; --hero-c:#5e35a1;
+  --lime:#d8f38d; --lime-hover:#e6ffab; --lime-ink:#27351a;
+  --fis-tint:#e7e2ff; --fis-ink:#5639aa; --fis-bar:#7a5fd0;
+  --bio-tint:#e0f5e8; --bio-ink:#186343; --bio-bar:#2e8f66;
+  --kim-tint:#ffecd5; --kim-ink:#874617; --kim-bar:#c07a3a;
+  --ok:#186343; --ok-bg:#e6f5ec; --ok-line:#2e8f66;
+  --bad:#a33131; --bad-bg:#fbeeec; --bad-line:#c25555;
+  --warn:#874617; --warn-bg:#fff4e3;
+  --r-lg:24px; --r-md:16px; --r-sm:12px;
+  --shadow-pop:0 12px 32px -12px rgba(33,24,52,.28);
+  --hdr:64px;
+}
+/* ============ RESET / BASE ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+svg{display:block}
+.ic{flex:none}
+strong{font-weight:800}
+::selection{background:#d9ccf5;color:var(--brand-ink)}
+:where(a,button,input,select,textarea,summary,[role='button'],[role='radio'],[role='tab']):focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
+/* scrollbar in the app's own palette */
+*{scrollbar-width:thin;scrollbar-color:#cfc3e6 #f1edf8}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:#f1edf8}
+*::-webkit-scrollbar-thumb{background:#cfc3e6;border-radius:8px;border:2px solid #f1edf8}
+*::-webkit-scrollbar-thumb:hover{background:#b7a6db}
+.skip{position:fixed;top:-60px;left:16px;z-index:200;background:var(--brand-deep);color:#fff;padding:10px 16px;border-radius:0 0 12px 12px;font-weight:700;font-size:13px;transition:top .2s}
+.skip:focus{top:0}
+.wrap{width:100%;max-width:1240px;margin-inline:auto;padding-inline:24px}
+/* ============ HEADER ============ */
+header.top{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:var(--hdr)}
+.logo{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:800;letter-spacing:-.02em;min-height:44px}
+.logo-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--brand);color:#fff}
+.logo em{font-style:normal;color:var(--brand)}
+nav.main-nav{display:flex;gap:4px}
+.nav-btn{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 15px;border-radius:11px;font-size:13.5px;font-weight:700;color:var(--muted);transition:background .15s,color .15s}
+.nav-btn:hover{background:var(--brand-softer);color:var(--ink)}
+.nav-btn[aria-current="page"]{background:var(--brand-soft);color:var(--brand-deep)}
+.hdr-chip{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 9px;font-size:12.5px;font-weight:800;color:var(--brand-deep);white-space:nowrap}
+.hdr-chip svg circle{transition:stroke-dashoffset .6s cubic-bezier(.2,.7,.3,1)}
+/* ============ BUTTONS ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;border-radius:12px;font-size:14px;font-weight:800;transition:background .15s,transform .12s,border-color .15s,color .15s;text-align:center}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn-primary{background:var(--brand-deep);color:#fff}
+.btn-primary:hover{background:#6a45b8}
+.btn-lime{background:var(--lime);color:var(--lime-ink)}
+.btn-lime:hover{background:var(--lime-hover)}
+.btn-soft{background:var(--brand-soft);color:var(--brand-deep)}
+.btn-soft:hover{background:#e3daf7}
+.btn-ghost{color:var(--muted)}
+.btn-ghost:hover{background:var(--brand-softer);color:var(--ink)}
+.btn-hero{border:1px solid #b29ad8;background:#543784;color:#fff}
+.btn-hero:hover{background:#654698}
+.btn-danger{background:var(--bad);color:#fff}
+.btn-danger:hover{background:#b84343}
+.btn-danger-ghost{color:var(--bad)}
+.btn-danger-ghost:hover{background:var(--bad-bg)}
+.btn-sm{min-height:38px;padding:0 14px;font-size:13px;border-radius:10px}
+.btn .ic-arrow{transition:transform .18s}
+.btn:hover .ic-arrow{transform:translateX(3px)}
+/* ============ MAIN / SECTIONS ============ */
+main{flex:1;width:100%;max-width:1240px;margin-inline:auto;padding:28px 24px 0;outline:none}
+.view-in{animation:viewIn .34s cubic-bezier(.2,.7,.3,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+[data-reveal]{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.3,1);transition-delay:var(--d,0ms)}
+[data-reveal].in{opacity:1;transform:none}
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:var(--brand)}
+.sec-title{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-top:4px}
+.sec-sub{font-size:14px;color:var(--muted);margin-top:5px}
+/* ============ HERO ============ */
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;background:linear-gradient(135deg,var(--hero-a) 0%,var(--hero-b) 52%,var(--hero-c) 100%);color:#fff}
+.hero-art{position:absolute;right:0;top:0;height:100%;width:46%;pointer-events:none}
+.hero-art-m{position:absolute;right:-52px;bottom:-58px;color:#c8a6ff;opacity:.12;pointer-events:none;display:none}
+.hero-in{position:relative;padding:46px 48px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid #997bcc;background:#503579;border-radius:999px;padding:7px 14px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#f0e4ff}
+.hero h1{margin-top:20px;font-size:clamp(33px,4.6vw,54px);line-height:1.08;font-weight:800;letter-spacing:-.025em}
+.hero h1 span{color:var(--lime)}
+.hero p{margin-top:16px;max-width:480px;font-size:15px;line-height:1.75;color:#f0e8ff}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:12.5px;font-weight:700;color:#cbb8ea}
+.hero-meta span{display:inline-flex;align-items:center;gap:7px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.spin{transform-box:fill-box;transform-origin:center;animation:orbit 46s linear infinite}
+.spin-b{animation-duration:64s;animation-direction:reverse}
+.spin-c{animation-duration:82s}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.nucleus{transform-box:fill-box;transform-origin:center;animation:pulse 7s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.05)}}
+.drift{animation:drift 6s ease-in-out infinite alternate}
+.drift-b{animation-duration:9s}
+@keyframes drift{to{transform:translateY(-7px)}}
+/* ============ STATS STRIP ============ */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-top:18px;overflow:hidden}
+.stat{display:flex;align-items:center;gap:14px;padding:18px 22px}
+.stat + .stat{border-left:1px solid var(--line-soft)}
+.stat-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;flex:none}
+.stat b{display:block;font-size:21px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat small{font-size:12.5px;color:var(--muted);font-weight:600}
+/* ============ CONTINUE BANNER ============ */
+.continue{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 20px;margin-top:18px}
+.continue-l{display:flex;align-items:center;gap:14px;min-width:0}
+.continue-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;flex:none}
+.continue .eyebrow{font-size:10px}
+.continue h3{font-size:16px;font-weight:800;line-height:1.3}
+.continue small{font-size:12.5px;color:var(--faint);font-weight:600}
+/* ============ FILTERS / SEARCH ============ */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg-btn{min-height:40px;padding:0 16px;border-radius:11px;border:1px solid var(--field);background:var(--surface);font-size:13px;font-weight:800;color:var(--muted);transition:background .15s,border-color .15s,color .15s}
+.seg-btn:hover{background:var(--brand-soft)}
+.seg-btn[aria-pressed="true"]{background:var(--brand-deep);border-color:var(--brand-deep);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--field);background:var(--surface);font-size:12.5px;font-weight:800;color:var(--muted);transition:background .15s,border-color .15s,color .15s}
+.chip:hover{background:var(--brand-softer)}
+.chip[aria-pressed="true"]{border-color:transparent}
+.chip[data-subject="ALL"][aria-pressed="true"]{background:var(--brand-deep);color:#fff}
+.chip[data-subject="FIS"][aria-pressed="true"]{background:var(--fis-tint);color:var(--fis-ink)}
+.chip[data-subject="BIO"][aria-pressed="true"]{background:var(--bio-tint);color:var(--bio-ink)}
+.chip[data-subject="KIM"][aria-pressed="true"]{background:var(--kim-tint);color:var(--kim-ink)}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:22px}
+.search{height:44px;width:280px;max-width:100%;border:1px solid var(--field);border-radius:12px;background:var(--surface);padding:0 15px;font-size:14px;color:var(--ink);transition:border-color .15s}
+.search::placeholder{color:var(--faint)}
+.search:hover{border-color:#cfc2e8}
+.result-count{font-size:12.5px;font-weight:700;color:var(--faint);margin-top:14px}
+/* ============ MODULE GRID ============ */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.mod{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .22s cubic-bezier(.2,.7,.3,1),border-color .22s;text-align:left}
+.mod:hover{transform:translateY(-4px);border-color:#d9cdf0}
+.mod-band{position:relative;isolation:isolate;display:flex;align-items:center;gap:13px;height:96px;padding:0 20px;overflow:hidden}
+.mod-band-ic{display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:rgba(255,255,255,.68);flex:none}
+.mod-band b{font-size:11px;font-weight:800;letter-spacing:.14em}
+.mod-wm{position:absolute;right:-12px;top:-20px;z-index:-1;transform:rotate(-14deg);opacity:.16}
+.mod-body{display:flex;flex-direction:column;flex:1;padding:16px 20px 14px}
+.mod-body h3{font-size:17.5px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+.mod-body p{margin-top:7px;font-size:13.5px;line-height:1.6;color:var(--muted);flex:1}
+.mod-meta{display:flex;gap:14px;margin-top:12px;font-size:11.5px;font-weight:700;color:var(--faint)}
+.mod-meta span{display:inline-flex;align-items:center;gap:5px}
+.mod-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:13px;font-weight:800;color:var(--brand-deep)}
+.mod-foot .ic{transition:transform .18s}
+.mod:hover .mod-foot .ic{transform:translateX(4px)}
+.mod-foot.done{color:var(--ok)}
+.mod-foot.done .ic{transform:none}
+.mod-level{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.08em;opacity:.75}
+.empty{grid-column:1/-1;text-align:center;padding:56px 20px;color:var(--faint)}
+.empty .ic{margin:0 auto 14px;color:#c9bce0}
+.empty h3{font-size:17px;font-weight:800;color:var(--ink)}
+.empty p{font-size:13.5px;margin:6px 0 18px}
+/* ============ LESSON ============ */
+.lesson{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:36px 44px 40px}
+.back-btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;font-size:13.5px;font-weight:800;color:var(--brand-deep);border-radius:10px;padding:0 10px;margin-left:-10px}
+.back-btn:hover{background:var(--brand-softer)}
+.lesson-eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;font-size:12px;font-weight:800;letter-spacing:.13em}
+.lesson-eyebrow small{font-size:12px;font-weight:700;letter-spacing:0;color:var(--faint)}
+.lesson h1{margin-top:8px;font-size:clamp(25px,3.4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.18}
+.lesson-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--faint)}
+.lesson-meta span{display:inline-flex;align-items:center;gap:6px}
+.lesson-body{margin-top:22px;padding-top:22px;border-top:1px solid var(--line-soft);max-width:70ch}
+.lesson-body p{font-size:15.5px;line-height:1.85;color:#37294e}
+.lesson-body p + p{margin-top:15px}
+.formula{margin-top:20px;padding:15px 18px;border-left:3px solid currentColor;border-radius:0 12px 12px 0;font-size:17px;font-weight:800;letter-spacing:.01em}
+.keys{margin-top:26px}
+.keys h2{font-size:12px;font-weight:800;letter-spacing:.15em;color:var(--faint)}
+.keys ul{list-style:none;margin-top:8px}
+.keys li{display:flex;gap:11px;align-items:flex-start;padding:7px 0;font-size:14.5px;line-height:1.6;color:#37294e}
+.keys li .ic{margin-top:3px}
+.lquiz{margin-top:30px;padding-top:26px;border-top:1px solid var(--line-soft)}
+.lquiz h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.lquiz > p{font-size:13.5px;color:var(--muted);margin-top:4px}
+.lq{margin-top:20px;border:0}
+.lq legend{font-size:15.5px;font-weight:700;line-height:1.5;margin-bottom:12px}
+.lesson-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:30px;padding-top:24px;border-top:1px solid var(--line-soft)}
+.done-chip{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 18px;border-radius:12px;background:var(--ok-bg);color:var(--ok);font-size:14px;font-weight:800}
+/* ============ OPTIONS (shared quiz UI) ============ */
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:11px 14px;border:1px solid var(--field);border-radius:12px;background:var(--surface);font-size:14.5px;font-weight:600;text-align:left;transition:border-color .15s,background .15s,opacity .2s;line-height:1.45}
+.opt:hover:not([disabled]){border-color:#cfc2e8;background:#fbfaff}
+.opt-key{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#f1edf8;color:var(--muted);font-size:12px;font-weight:800;flex:none;transition:background .15s,color .15s}
+.opt-label{flex:1;min-width:0}
+.opt-mark{margin-left:auto;display:grid;place-items:center}
+.opt.sel{border-color:var(--brand);background:#f3effc}
+.opt.sel .opt-key{background:var(--brand);color:#fff}
+.opt.is-correct{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok)}
+.opt.is-correct .opt-key{background:var(--ok-line);color:#fff}
+.opt.is-wrong{border-color:var(--bad-line);background:var(--bad-bg);color:var(--bad)}
+.opt.is-wrong .opt-key{background:var(--bad-line);color:#fff}
+.opt.dim{opacity:.55}
+.opt[disabled]{cursor:default}
+.why{margin-top:14px;padding:14px 16px;border-left:3px solid var(--brand);border-radius:0 12px 12px 0;background:#f8f5fd;font-size:13.5px;line-height:1.7;color:#37294e;animation:whyIn .3s ease}
+.why.ok{border-color:var(--ok-line);background:#eef8f2}
+.why.bad{border-color:var(--bad-line);background:#fdf1ef}
+.why b{display:block;font-size:13px;margin-bottom:3px}
+.why.ok b{color:var(--ok)} .why.bad b{color:var(--bad)}
+@keyframes whyIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* ============ ASSESSMENT ============ */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:32px 40px 36px}
+.panel h1{font-size:clamp(24px,3vw,30px);font-weight:800;letter-spacing:-.02em}
+.panel .lead{font-size:14px;color:var(--muted);margin-top:6px;max-width:60ch}
+.setup-row{margin-top:24px}
+.setup-label{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:var(--faint);margin-bottom:10px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{position:relative;display:flex;gap:13px;align-items:flex-start;padding:16px;border:1px solid var(--field);border-radius:14px;background:var(--surface);text-align:left;transition:border-color .15s,background .15s}
+.mode:hover{border-color:#cfc2e8}
+.mode[aria-checked="true"]{border-color:var(--brand);background:#f7f4fd}
+.mode-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--brand-soft);color:var(--brand-deep);flex:none}
+.mode b{font-size:14.5px;font-weight:800;display:block}
+.mode small{display:block;font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:3px}
+.mode-check{position:absolute;top:12px;right:12px;color:var(--brand-deep);opacity:0;transition:opacity .15s}
+.mode[aria-checked="true"] .mode-check{opacity:1}
+.setup-foot{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:26px}
+.setup-note{font-size:12.5px;font-weight:700;color:var(--faint);display:inline-flex;align-items:center;gap:7px}
+.best-chip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--kim-ink);background:var(--kim-tint);border-radius:999px;padding:6px 13px}
+/* runner */
+.run-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.run-tag{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:var(--brand-deep)}
+.run-right{display:flex;align-items:center;gap:14px}
+.run-count{font-size:13px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.timer{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:800;color:var(--brand-deep);font-variant-numeric:tabular-nums;transition:color .3s}
+.timer.warn{color:var(--warn)}
+.timer.danger{color:var(--bad)}
+.track{height:6px;border-radius:99px;background:#ece6f5;margin-top:14px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:var(--brand);transition:width .45s cubic-bezier(.2,.7,.3,1)}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.dot{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#f1edf8;color:var(--muted);font-size:12px;font-weight:800;border:1px solid transparent;transition:background .15s,color .15s,border-color .15s}
+.dot:hover:not([disabled]){border-color:#cfc2e8}
+.dot.answered{background:var(--brand);color:#fff}
+.dot.current{border-color:var(--brand-deep);color:var(--brand-deep)}
+.dot.answered.current{border-color:var(--brand-ink)}
+.dot[disabled]{opacity:.45;cursor:default}
+.kbd-hint{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--faint)}
+.q-anim{animation:qIn .28s cubic-bezier(.2,.7,.3,1)}
+@keyframes qIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.q-text{font-size:clamp(17px,2.4vw,21px);font-weight:800;line-height:1.45;letter-spacing:-.01em;margin:22px 0 16px}
+fieldset.q{border:0}
+.run-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px}
+.confirm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px;padding:13px 16px;border-left:3px solid var(--kim-bar);border-radius:0 12px 12px 0;background:var(--warn-bg);font-size:13.5px;font-weight:700;color:var(--warn);animation:whyIn .25s ease}
+.confirm-bar .btn{margin-left:auto}
+/* result */
+.result-top{display:flex;flex-wrap:wrap;align-items:center;gap:28px;margin-top:24px}
+.ring-box{position:relative;width:132px;height:132px;flex:none}
+.ring-box svg{transform:rotate(-90deg)}
+.ring-box .ring-fill{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.7,.3,1)}
+.ring-num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring-num b{font-size:31px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.ring-num small{font-size:11px;font-weight:700;color:var(--faint);margin-top:3px}
+.verdict h2{font-size:23px;font-weight:800;letter-spacing:-.01em}
+.verdict p{font-size:13.5px;color:var(--muted);margin-top:5px;max-width:46ch}
+.verdict-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--faint)}
+.verdict-meta span{display:inline-flex;align-items:center;gap:6px}
+.breakdown{margin-top:26px;display:grid;gap:13px;max-width:520px}
+.bd-row{display:grid;grid-template-columns:118px 1fr 44px;align-items:center;gap:12px;font-size:13px;font-weight:700}
+.bd-row .bd-name{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.bd-row b{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:#ece6f5;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--c,var(--brand));transition:width .9s cubic-bezier(.2,.7,.3,1)}
+.result-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.review{margin-top:32px;padding-top:24px;border-top:1px solid var(--line-soft)}
+.review h3{font-size:17px;font-weight:800}
+.rev{display:grid;grid-template-columns:30px 1fr;gap:13px;padding:17px 0;border-top:1px solid var(--line-soft)}
+.rev:first-of-type{border-top:0;margin-top:8px}
+.rev-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;margin-top:1px}
+.rev-ic.ok{background:var(--ok-bg);color:var(--ok)}
+.rev-ic.bad{background:var(--bad-bg);color:var(--bad)}
+.rev-ic.skip{background:var(--warn-bg);color:var(--warn)}
+.rev-q{font-size:14.5px;font-weight:700;line-height:1.5}
+.rev-a{font-size:13px;font-weight:600;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.rev-a .yours-bad{color:var(--bad)} .rev-a .yours-ok{color:var(--ok)} .rev-a .key{color:var(--ok)} .rev-a .skip-t{color:var(--warn)}
+.rev-why{font-size:13px;color:var(--muted);line-height:1.65;margin-top:6px;max-width:70ch}
+/* ============ PROGRESS ============ */
+.prog-grid{display:grid;grid-template-columns:320px 1fr;gap:16px;margin-top:24px}
+.prog-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px}
+.prog-overview{display:flex;flex-direction:column;align-items:center;text-align:center}
+.prog-overview .ring-box{width:112px;height:112px}
+.prog-overview .ring-num b{font-size:25px}
+.prog-overview h3{font-size:15px;font-weight:800;margin-top:14px}
+.prog-levels{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px;font-size:12px;font-weight:700;color:var(--faint)}
+.subj-rows{display:grid;gap:18px;align-content:center;height:100%}
+.subj-row{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center}
+.subj-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px}
+.subj-line{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:800;margin-bottom:7px}
+.subj-line small{font-size:12px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.badge{display:flex;gap:12px;align-items:flex-start;padding:15px;border-radius:14px;background:#f6f3fb;transition:background .2s}
+.badge.on{background:var(--brand-soft)}
+.badge-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#eee9f4;color:var(--faint);flex:none}
+.badge.on .badge-ic{background:var(--brand-deep);color:var(--lime)}
+.badge b{font-size:13.5px;font-weight:800;display:block;line-height:1.3}
+.badge small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.badge .st{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;margin-top:6px;color:var(--faint)}
+.badge.on .st{color:var(--ok)}
+.hist{margin-top:16px}
+.hist-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line-soft)}
+.hist-row:first-child{border-top:0}
+.hist-l{display:flex;align-items:center;gap:14px;min-width:0}
+.hist-score{font-size:17px;font-weight:800;color:var(--brand-deep);min-width:42px;font-variant-numeric:tabular-nums}
+.hist-score.pass{color:var(--ok)}
+.hist-info b{font-size:13.5px;font-weight:800;display:block;line-height:1.3}
+.hist-info small{font-size:11.5px;font-weight:600;color:var(--faint)}
+.hist-bar{width:110px;flex:none}
+.prog-empty{font-size:13.5px;color:var(--faint);padding:18px 0 6px}
+.reset-zone{margin-top:28px;padding-top:20px;border-top:1px solid var(--line-soft);display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.reset-zone p{font-size:12.5px;color:var(--faint);font-weight:600}
+.reset-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:12px;width:100%;padding:14px 16px;border-left:3px solid var(--bad-line);border-radius:0 12px 12px 0;background:var(--bad-bg);font-size:13.5px;font-weight:700;color:var(--bad);animation:whyIn .25s ease}
+.reset-confirm .sp{flex:1}
+/* ============ FOOTER ============ */
+footer{margin-top:44px;border-top:1px solid var(--line)}
+.foot-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-top:18px;padding-bottom:26px;font-size:13px;color:var(--muted);font-weight:600}
+.foot-in span{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--faint)}
+/* ============ TOASTS & FX ============ */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:120;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;background:#241a3d;color:#f4efff;border-radius:12px;padding:12px 16px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow-pop);animation:toastIn .3s cubic-bezier(.2,.7,.3,1);max-width:min(360px,calc(100vw - 32px))}
+.toast.out{animation:toastOut .2s ease forwards}
+.toast .ic{color:var(--lime)}
+.toast.warn .ic{color:#f2c078}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px)}}
+#fx{position:fixed;inset:0;z-index:110;pointer-events:none;overflow:hidden}
+.confetti{position:absolute;width:8px;height:12px;border-radius:2px}
+/* ============ RESPONSIVE ============ */
+@media (max-width:1020px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .badges{grid-template-columns:repeat(2,1fr)}
+  .prog-grid{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .hdr-chip{display:none}
+  .hero-art{display:none}
+  .hero-art-m{display:block}
+  .hero-in{padding:34px 30px}
+}
+@media (max-width:760px){
+  :root{--hdr:106px}
+  .top-in{flex-direction:column;align-items:stretch;gap:2px;padding-top:10px;padding-bottom:8px}
+  .logo{justify-content:center;min-height:38px;font-size:18px}
+  .logo-mark{width:32px;height:32px;border-radius:10px}
+  nav.main-nav{justify-content:space-between;gap:2px}
+  .nav-btn{flex:1;justify-content:center;padding:0 6px;min-height:44px;font-size:12px;gap:6px}
+  main{padding-top:20px}
+  .wrap{padding-inline:18px}
+  main{padding-inline:18px}
+  .hero-in{padding:28px 24px}
+  .hero h1 .br-d{display:none}
+  .stat{padding:14px 14px;gap:10px}
+  .stat-ic{width:38px;height:38px;border-radius:10px}
+  .stat b{font-size:17px}
+  .stat small{font-size:11px;line-height:1.3;display:block}
+  .lesson{padding:24px 20px 28px}
+  .panel{padding:24px 20px 28px}
+  .modes{grid-template-columns:1fr}
+  .kbd-hint{display:none}
+  .result-top{gap:20px}
+  .bd-row{grid-template-columns:100px 1fr 40px;font-size:12.5px}
+  .hist-bar{width:72px}
+  .search{width:100%}
+  .toolbar{align-items:stretch;flex-direction:column}
+  #toasts{left:16px;right:16px;bottom:16px;align-items:center}
+}
+@media (max-width:620px){
+  .grid{grid-template-columns:1fr}
+  .badges{grid-template-columns:1fr}
+  .sec-title{font-size:24px}
+  .continue .btn{width:100%}
+  .run-foot .btn{flex:1}
+  .lesson-actions{flex-direction:column;align-items:stretch}
+  .lesson-actions .btn,.lesson-actions .done-chip{width:100%;justify-content:center}
+  .result-actions .btn{flex:1}
+}
+@media (max-width:460px){
+  .nav-btn{flex-direction:column;gap:3px;font-size:10.5px;min-height:52px;border-radius:10px}
+  :root{--hdr:118px}
+  .stats{grid-template-columns:1fr 1fr 1fr}
+  .stat{flex-direction:column;align-items:flex-start;gap:8px;padding:13px 12px}
+  .hero-cta .btn{flex:1;min-width:150px}
+  .seg{width:100%}
+  .seg-btn{flex:1;padding:0 8px}
+  .ring-box{width:112px;height:112px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  [data-reveal]{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <button class="logo" data-action="nav" data-view="home" aria-label="SainsLab — ke beranda">
+      <span class="logo-mark" id="logo-mark"></span>Sains<em>Lab</em>
+    </button>
+    <nav class="main-nav" aria-label="Navigasi utama" id="main-nav"></nav>
+    <span class="hdr-chip" id="hdr-chip" title="Modul diselesaikan"></span>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer>
+  <div class="wrap foot-in">
+    <p>SainsLab · Laboratorium belajar sains berbahasa Indonesia</p>
+    <span id="foot-note"></span>
+  </div>
+</footer>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="fx" aria-hidden="true"></div>
+<noscript><div style="padding:40px;text-align:center;font-weight:700">SainsLab memerlukan JavaScript untuk berjalan. Aktifkan JavaScript di peramban Anda.</div></noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= ICONS — satu set SVG monokrom, stroke seragam 1.75 ================= */
+const PATHS = {
+  home:['M3 10.5 12 3l9 7.5','M5 9.5V21h14V9.5','M9 21v-6h6v6'],
+  book:['M12 6c-2-1.7-5-2-8-2v14c3 0 6 .3 8 2 2-1.7 5-2 8-2V4c-3 0-6 .3-8 2Z','M12 6v14'],
+  clipboard:['M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2','M9 2h6v4H9z','m9 13.5 2 2 4-4.5'],
+  chart:['M4 20h16','M7 16v-4','M12 16V7','M17 16v-7'],
+  leaf:['M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z','M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12'],
+  flask:['M10 2v6.3a2 2 0 0 1-.3 1L4.3 18.3A2 2 0 0 0 6 21h12a2 2 0 0 0 1.7-2.7l-5.4-9a2 2 0 0 1-.3-1V2','M8.5 2h7','M7 16h10'],
+  ruler:['M21.3 8.7 15.3 2.7a1 1 0 0 0-1.4 0L2.7 13.9a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0L21.3 10.1a1 1 0 0 0 0-1.4Z','m7.5 10.5 2 2','m10.5 7.5 2 2','m13.5 4.5 2 2'],
+  arrow:['M5 12h14','m13 6 6 6-6 6'],
+  chevL:['m15 18-6-6 6-6'],
+  chevR:['m9 18 6-6-6-6'],
+  spark:['M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z'],
+  search:['M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z','m20 20-3.5-3.5'],
+  check:['M4 12.5l5 5L20 6.5'],
+  x:['M6 6l12 12','M18 6 6 18'],
+  clock:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z','M12 7v5l3 2'],
+  timer:['M10 2h4','M12 14l3-3','M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z'],
+  target:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z','M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z','M12 11.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Z'],
+  trophy:['M7 3h10v6a5 5 0 0 1-10 0Z','M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10','M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10','M12 14v5','M8 21h8','M12 19a3 3 0 0 0-3 2','M12 19a3 3 0 0 1 3 2'],
+  retry:['M3 12a9 9 0 1 0 2.8-6.5L3 8','M3 3v5h5'],
+  zap:['M13 2 4 14h6l-1 8 9-12h-6z'],
+  award:['M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z','m9 14.5-1 7.5 4-2 4 2-1-7.5'],
+  layers:['m12 2 9 5-9 5-9-5z','m3 12 9 5 9-5','m3 17 9 5 9-5'],
+  trash:['M4 7h16','M9 7V4h6v3','M6 7l1 14h10l1-14','M10 11v6','M14 11v6'],
+  alert:['M12 3 2.5 20h19Z','M12 9.5v4.5','M12 17.4h.01'],
+  info:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z','M12 11v5','M12 8h.01']
+};
+function icon(name, size, cls){
+  size = size || 20; cls = cls || '';
+  let inner;
+  if(name === 'atom'){
+    inner = '<ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>';
+  } else {
+    inner = (PATHS[name] || PATHS.info).map(function(d){ return '<path d="'+d+'"/>'; }).join('');
+  }
+  return '<svg class="ic '+cls+'" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>';
+}
+
+/* ================= DATA KURIKULUM ================= */
+const SUBJECTS = {
+  FIS:{label:'Fisika', icon:'atom', tint:'var(--fis-tint)', ink:'var(--fis-ink)', bar:'var(--fis-bar)'},
+  BIO:{label:'Biologi', icon:'leaf', tint:'var(--bio-tint)', ink:'var(--bio-ink)', bar:'var(--bio-bar)'},
+  KIM:{label:'Kimia', icon:'flask', tint:'var(--kim-tint)', ink:'var(--kim-ink)', bar:'var(--kim-bar)'}
+};
+const LEVELS = ['Pemula','Menengah','Mahir'];
+const ABC = ['A','B','C','D'];
+
+const LESSONS = [
+{ id:'fis-dasar', name:'Dasar-Dasar Fisika', subj:'FIS', level:0, min:4, icon:'atom',
+  desc:'Kenali gerak, gaya, dan energi di balik kejadian sehari-hari.',
+  body:[
+    'Gaya adalah tarikan atau dorongan yang dapat mengubah keadaan gerak benda. Hukum I Newton menyatakan bahwa benda mempertahankan keadaan diam atau gerak lurus beraturan selama gaya total yang bekerja padanya nol. Sifat ini disebut inersia — alasan mengapa penumpang terdorong ke depan saat bus direm mendadak.',
+    'Hukum II Newton menghubungkan gaya, massa, dan percepatan: percepatan sebanding dengan gaya total dan berbanding terbalik dengan massa. Mendorong troli kosong terasa jauh lebih ringan daripada troli penuh dengan gaya yang sama, karena massanya berbeda.',
+    'Hukum III Newton menyatakan bahwa setiap aksi menimbulkan reaksi yang sama besar dan berlawanan arah — keduanya bekerja pada dua benda yang berbeda. Roket melaju ke atas karena mendorong gas ke bawah, dan gas itu mendorong roket ke atas.'
+  ],
+  keys:['Inersia: benda mempertahankan keadaan geraknya tanpa gaya total.','Percepatan sebanding gaya total, berbanding terbalik massa.','Pasangan aksi–reaksi selalu bekerja pada dua benda berbeda.'],
+  formula:'ΣF = m · a',
+  quiz:[
+    {q:'Jika gaya total tetap dan massa menjadi dua kali lipat, bagaimana percepatannya?', opts:['Menjadi dua kali lipat','Menjadi setengahnya','Tetap sama'], a:1, why:'Dari a = F/m, menggandakan massa dengan gaya yang sama membuat percepatan menjadi setengah.'},
+    {q:'Pasangan gaya aksi–reaksi pada Hukum III Newton bekerja pada…', opts:['Benda yang sama','Dua benda yang berbeda','Hanya benda yang diam'], a:1, why:'Aksi dan reaksi selalu bekerja pada dua benda berbeda, sehingga keduanya tidak saling meniadakan pada satu benda.'}
+  ]},
+{ id:'bio-sel', name:'Dunia Makhluk Hidup', subj:'BIO', level:0, min:4, icon:'leaf',
+  desc:'Jelajahi sel, organel, dan cara makhluk hidup memperoleh energi.',
+  body:[
+    'Sel adalah unit struktural dan fungsional dasar kehidupan. Sel prokariotik seperti bakteri tidak memiliki membran inti, sedangkan sel eukariotik — pada tumbuhan, hewan, dan jamur — menyimpan DNA di dalam nukleus yang bermembran.',
+    'Setiap organel memiliki tugas khusus: nukleus menyimpan materi genetik, ribosom merakit protein, dan mitokondria menghasilkan ATP melalui respirasi sel. Sel tumbuhan additionally memiliki dinding sel yang kaku dan kloroplas untuk fotosintesis.',
+    'Di dalam kloroplas, energi cahaya ditangkap dan digunakan untuk menyusun gula dari karbon dioksida dan air. Fotosintesis mengubah energi cahaya menjadi energi kimia, sekaligus melepaskan oksigen yang kita hirup.'
+  ],
+  keys:['Prokariotik tanpa membran inti; eukariotik memiliki nukleus.','Mitokondria: pusat produksi ATP melalui respirasi sel.','Kloroplas menangkap cahaya untuk fotosintesis pada sel tumbuhan.'],
+  formula:'6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂',
+  quiz:[
+    {q:'Organel apa yang melakukan fotosintesis?', opts:['Nukleus','Ribosom','Kloroplas'], a:2, why:'Kloroplas mengandung klorofil yang menangkap energi cahaya untuk menyusun gula dari CO₂ dan air.'},
+    {q:'Organel penghasil energi (ATP) melalui respirasi sel adalah…', opts:['Mitokondria','Dinding sel','Vakuola'], a:0, why:'Mitokondria memecah glukosa dengan oksigen untuk menghasilkan ATP, mata uang energi sel.'}
+  ]},
+{ id:'kim-materi', name:'Materi dan Perubahannya', subj:'KIM', level:0, min:3, icon:'flask',
+  desc:'Pahami unsur, senyawa, serta perubahan fisika dan kimia.',
+  body:[
+    'Materi tersusun dari unsur — zat yang hanya terdiri dari satu jenis atom — atau senyawa, gabungan dua unsur atau lebih dengan perbandingan tetap. Campuran seperti udara dan air laut menggabungkan zat tanpa perbandingan yang tetap.',
+    'Perubahan fisika tidak mengubah identitas kimia zat: es yang mencair tetap berupa air, dan gula yang larut tetap berupa gula. Pada perubahan kimia, zat baru terbentuk — besi berkarat, kertas terbakar, nasi menjadi basi.',
+    'Tanda perubahan kimia antara lain terbentuknya gas, endapan, perubahan warna, dan perubahan suhu. Dalam sistem tertutup, massa total sebelum dan sesudah reaksi selalu sama — itulah hukum kekekalan massa.'
+  ],
+  keys:['Unsur: satu jenis atom; senyawa: perbandingan unsur tetap.','Perubahan fisika menjaga identitas zat; perubahan kimia membentuk zat baru.','Massa total kekal dalam sistem tertutup.'],
+  formula:null,
+  quiz:[
+    {q:'Manakah contoh perubahan fisika?', opts:['Es mencair','Besi berkarat','Kertas terbakar'], a:0, why:'Es yang mencair hanya berubah wujud; identitas kimianya tetap air (H₂O).'},
+    {q:'Ciri paling pasti dari perubahan kimia adalah…', opts:['Wujud zat berubah','Terbentuk zat baru','Ukuran benda mengecil'], a:1, why:'Perubahan wujud dan ukuran bisa terjadi secara fisika; terbentuknya zat barulah penanda perubahan kimia.'}
+  ]},
+{ id:'fis-besaran', name:'Besaran dan Pengukuran', subj:'FIS', level:0, min:3, icon:'ruler',
+  desc:'Kuasai besaran pokok SI, satuan, serta skalar dan vektor.',
+  body:[
+    'Pengukuran adalah jantung fisika. Tujuh besaran pokok SI menjadi fondasi semua besaran lain: panjang (meter), massa (kilogram), waktu (sekon), suhu (kelvin), kuat arus (ampere), jumlah zat (mol), dan intensitas cahaya (kandela).',
+    'Besaran turunan disusun dari besaran pokok: kecepatan bersatuan m/s, dan gaya bersatuan newton yang setara dengan kg·m/s². Konsistensi satuan membantu memeriksa apakah sebuah persamaan masuk akal.',
+    'Besaran skalar cukup dinyatakan dengan nilai — suhu, massa, waktu. Besaran vektor memerlukan nilai dan arah: perpindahan, kecepatan, dan gaya. Jarak 5 km berbeda makna dengan perpindahan 5 km ke utara.'
+  ],
+  keys:['Tujuh besaran pokok SI menjadi dasar semua satuan turunan.','Newton = kg·m/s²; periksa konsistensi satuan persamaan.','Vektor memiliki arah; skalar hanya nilai.'],
+  formula:'1 N = 1 kg · m/s²',
+  quiz:[
+    {q:'Satuan SI untuk massa adalah…', opts:['Gram','Kilogram','Newton'], a:1, why:'Kilogram adalah besaran pokok SI untuk massa; gram adalah sub-satuannya, dan newton adalah satuan gaya.'},
+    {q:'Manakah besaran vektor?', opts:['Suhu','Massa','Perpindahan'], a:2, why:'Perpindahan memiliki besar dan arah. Suhu dan massa cukup dinyatakan dengan nilai saja.'}
+  ]},
+{ id:'fis-gelombang', name:'Gelombang dan Bunyi', subj:'FIS', level:1, min:4, icon:'atom',
+  desc:'Pelajari frekuensi, panjang gelombang, dan rambatan bunyi.',
+  body:[
+    'Gelombang merambatkan energi tanpa memindahkan materi secara permanen. Pada gelombang transversal — seperti gelombang tali dan cahaya — getaran tegak lurus arah rambat. Pada gelombang longitudinal seperti bunyi, getaran sejajar arah rambat berupa rapatan dan renggangan.',
+    'Laju gelombang adalah hasil kali frekuensi dan panjang gelombang. Jika laju tetap, panjang gelombang berbanding terbalik dengan frekuensi: nada tinggi memiliki gelombang yang lebih pendek.',
+    'Bunyi memerlukan medium dan merambat paling cepat di zat padat, lebih lambat di cairan, dan paling lambat di gas — sekitar 343 m/s di udara 20°C. Frekuensi menentukan tinggi nada, sedangkan amplitudo menentukan keras bunyi.'
+  ],
+  keys:['Gelombang memindahkan energi, bukan materi.','v = f · λ; pada v tetap, λ berbanding terbalik dengan f.','Bunyi tercepat di padat; tak dapat merambat di ruang hampa.'],
+  formula:'v = f · λ',
+  quiz:[
+    {q:'Gelombang berfrekuensi 4 Hz memiliki panjang gelombang 3 m. Berapa lajunya?', opts:['7 m/s','12 m/s','1,33 m/s'], a:1, why:'v = f × λ = 4 Hz × 3 m = 12 m/s.'},
+    {q:'Bunyi merambat paling cepat melalui…', opts:['Udara','Air','Baja'], a:2, why:'Partikel zat padat tersusun rapat sehingga getaran diteruskan paling cepat — baja jauh lebih cepat daripada air dan udara.'}
+  ]},
+{ id:'bio-ekologi', name:'Ekologi Populasi', subj:'BIO', level:1, min:4, icon:'leaf',
+  desc:'Pahami daya dukung lingkungan dan aliran energi ekosistem.',
+  body:[
+    'Populasi adalah kelompok organisme sejenis di suatu wilayah; bersama populasi lain ia membentuk komunitas, dan bersama lingkungan abiotik membentuk ekosistem. Ukuran populasi dibatasi faktor seperti makanan, ruang, dan predator.',
+    'Dengan sumber daya tak terbatas, populasi tumbuh eksponensial. Di alam nyata, pertumbuhan mengikuti model logistik: saat populasi mendekati daya dukung (K) — jumlah maksimum yang dapat ditopang lingkungan dalam jangka panjang — pertumbuhan bersih melambat menuju nol.',
+    'Energi mengalir dari produsen ke konsumen melalui rantai makanan, dan hanya sekitar 10% energi diteruskan ke tingkat trofik berikutnya. Itulah sebabnya rantai makanan jarang memiliki lebih dari empat atau lima tingkat.'
+  ],
+  keys:['Daya dukung (K): populasi maksimum yang dapat ditopang lingkungan.','Model logistik: pertumbuhan bersih → 0 saat mendekati K.','Hanya ±10% energi diteruskan antar tingkat trofik.'],
+  formula:null,
+  quiz:[
+    {q:'Apa yang terjadi saat populasi mendekati daya dukung dalam model logistik?', opts:['Pertumbuhan bersih melambat','Pertumbuhan makin cepat','Daya dukung selalu bertambah'], a:0, why:'Sumber daya makin terbatas sehingga kelahiran dan kematian hampir seimbang — pertumbuhan bersih mendekati nol.'},
+    {q:'Energi yang diteruskan ke tingkat trofik berikutnya kira-kira…', opts:['Bertambah dua kali','Sekitar 10%','Tetap seluruhnya'], a:1, why:'Sebagian besar energi terpakai untuk metabolisme dan lepas sebagai panas; hanya ±10% tersimpan dan diteruskan.'}
+  ]},
+{ id:'kim-laju', name:'Laju Reaksi', subj:'KIM', level:1, min:5, icon:'flask',
+  desc:'Telusuri tumbukan efektif dan faktor yang mempercepat reaksi.',
+  body:[
+    'Laju reaksi menyatakan perubahan konsentrasi zat per satuan waktu. Reaksi terjadi ketika partikel bertumbukan dengan energi yang cukup — minimal sebesar energi aktivasi (Ea) — dan orientasi yang tepat. Tumbukan semacam ini disebut tumbukan efektif.',
+    'Empat faktor utama mempercepat reaksi: menaikkan konsentrasi (lebih sering bertumbukan), menaikkan suhu (tumbukan lebih energik), memperluas permukaan sentuh, dan menambahkan katalis. Katalis menurunkan energi aktivasi melalui jalur alternatif dan tidak habis terpakai.',
+    'Serbuk besi bereaksi jauh lebih cepat daripada bongkahan besi karena permukaan sentuhnya lebih luas. Di dalam tubuh, enzim berperan sebagai biokatalis yang mempercepat reaksi kimia kehidupan pada suhu tubuh yang lembut.'
+  ],
+  keys:['Tumbukan efektif butuh energi ≥ Ea dan orientasi tepat.','Katalis menurunkan Ea, tidak habis, tidak mengubah kesetimbangan.','Suhu, konsentrasi, dan luas permukaan menaikkan laju.'],
+  formula:null,
+  quiz:[
+    {q:'Katalis mempercepat reaksi dengan cara…', opts:['Menaikkan suhu sistem','Menurunkan energi aktivasi','Menambah jumlah produk'], a:1, why:'Katalis menyediakan jalur reaksi dengan energi aktivasi lebih rendah, sehingga lebih banyak tumbukan menjadi efektif.'},
+    {q:'Mengubah bongkahan menjadi serbuk akan membuat laju reaksi…', opts:['Melambat','Meningkat','Menjadi nol'], a:1, why:'Serbuk memiliki permukaan sentuh jauh lebih luas, sehingga tumbukan antar partikel lebih sering terjadi.'}
+  ]},
+{ id:'bio-genetika', name:'Genetika Dasar', subj:'BIO', level:1, min:5, icon:'leaf',
+  desc:'Kenali gen, alel, dan persilangan monohibrid Mendel.',
+  body:[
+    'DNA menyimpan instruksi kehidupan dalam gen-gen yang tersusun pada kromosom. Setiap gen dapat memiliki versi berbeda yang disebut alel. Genotipe adalah susunan alel yang dimiliki organisme, sedangkan fenotipe adalah sifat yang tampak.',
+    'Alel dominan menutupi ekspresi alel resesif. Persilangan monohibrid Aa × Aa menghasilkan rasio genotipe 1 AA : 2 Aa : 1 aa, dan rasio fenotipe 3 dominan : 1 resesif — pola klasik yang ditemukan Gregor Mendel dari kacang ercis.',
+    'Hukum segregasi Mendel menyatakan bahwa sepasang alel memisah saat pembentukan gamet, sehingga setiap gamet hanya membawa satu alel. Individu Aa menghasilkan gamet A dan a dalam perbandingan seimbang.'
+  ],
+  keys:['Genotipe = susunan alel; fenotipe = sifat yang tampak.','Aa × Aa → fenotipe 3 dominan : 1 resesif.','Alel memisah saat pembentukan gamet (hukum segregasi).'],
+  formula:'Aa × Aa → 1 AA : 2 Aa : 1 aa',
+  quiz:[
+    {q:'Persilangan Aa × Aa menghasilkan rasio fenotipe dominan : resesif…', opts:['1 : 1','3 : 1','9 : 3 : 3 : 1'], a:1, why:'AA dan Aa tampak dominan (3 bagian), hanya aa yang resesif (1 bagian). Rasio 9:3:3:1 adalah untuk dihibrid.'},
+    {q:'Gamet yang dapat dihasilkan individu bergenotipe Aa adalah…', opts:['A dan a','Hanya A','AA dan aa'], a:0, why:'Saat meiosis alel memisah; setiap gamet membawa satu alel — A atau a dengan peluang sama.'}
+  ]},
+{ id:'fis-orbit', name:'Energi Orbit', subj:'FIS', level:2, min:5, icon:'atom',
+  desc:'Hubungkan energi mekanik dengan radius orbit melingkar.',
+  body:[
+    'Pada orbit melingkar, gravitasi berperan sebagai gaya sentripetal. Dari kesetimbangan ini diperoleh kecepatan orbit v = √(GM/r): makin tinggi orbit, makin kecil kecepatan yang diperlukan untuk tetap mengorbit.',
+    'Energi mekanik total orbit melingkar adalah E = −GMm/(2r). Nilainya negatif karena sistem terikat gravitasi. Makin besar radius, energi total makin dekat ke nol — artinya orbit yang lebih tinggi memiliki energi total lebih besar, meskipun kecepatannya lebih kecil.',
+    'Inilah paradoks yang menarik: untuk pindah ke orbit yang lebih tinggi dan lebih lambat, pesawat antariksa justru harus menambah energi. Manuver transfer Hohmann memanfaatkan dua dorongan singkat untuk melakukan perpindahan ini secara hemat bahan bakar.'
+  ],
+  keys:['Gravitasi menjadi gaya sentripetal orbit melingkar.','v = √(GM/r): orbit tinggi lebih lambat.','E = −GMm/(2r): orbit tinggi berenergi total lebih besar.'],
+  formula:'E = −GMm / (2r)',
+  quiz:[
+    {q:'Jika radius orbit melingkar menjadi dua kali lipat, energi total menjadi…', opts:['Lebih negatif','Setengah nilai semula (lebih dekat ke nol)','Tidak berubah'], a:1, why:'E = −GMm/(2r); menggandakan r membuat E menjadi setengah nilai negatifnya — lebih dekat ke nol, jadi energi total naik.'},
+    {q:'Dibandingkan orbit rendah, kecepatan orbit yang lebih tinggi adalah…', opts:['Lebih besar','Lebih kecil','Sama saja'], a:1, why:'v = √(GM/r): kecepatan berbanding terbalik dengan akar radius, sehingga orbit tinggi lebih lambat.'}
+  ]},
+{ id:'kim-setimbang', name:'Kesetimbangan Kimia', subj:'KIM', level:2, min:5, icon:'flask',
+  desc:'Analisis pergeseran kesetimbangan pada reaksi reversibel.',
+  body:[
+    'Pada kesetimbangan dinamis, reaksi maju dan balik terus berlangsung dengan laju yang sama, sehingga konsentrasi tampak tidak berubah. Untuk reaksi A ⇌ B, tetapan kesetimbangan K = [B]/[A] pada suhu tertentu.',
+    'Hasil bagi reaksi Q dihitung dengan rumus yang sama tetapi pada kondisi sesaat. Jika Q < K, reaksi bersih bergerak ke arah produk; jika Q > K, ke arah reaktan. Menambahkan A pada suhu dan volume tetap membuat Q = [B]/[A] turun, sehingga kesetimbangan bergeser ke kanan.',
+    'Asas Le Chatelier merangkumnya: sistem yang diganggu akan bergeser untuk melawan gangguan itu — baik perubahan konsentrasi, tekanan, maupun suhu. Perlu diingat, hanya perubahan suhu yang mengubah nilai K itu sendiri.'
+  ],
+  keys:['Kesetimbangan dinamis: laju maju = laju balik.','Q < K → geser ke produk; Q > K → geser ke reaktan.','Hanya suhu yang mengubah nilai tetapan K.'],
+  formula:'Q = [B] / [A]',
+  quiz:[
+    {q:'Untuk A ⇌ B, apa dampak langsung penambahan A terhadap Q?', opts:['Q naik','Q tetap','Q turun'], a:2, why:'Q = [B]/[A]; penyebut membesar sesaat setelah A ditambah, sehingga Q turun dan reaksi bergeser ke produk.'},
+    {q:'Satu-satunya faktor yang mengubah nilai tetapan K adalah…', opts:['Konsentrasi','Suhu','Katalis'], a:1, why:'K hanya bergantung pada suhu. Konsentrasi menggeser posisi kesetimbangan, dan katalis hanya mempercepat pencapaian kesetimbangan.'}
+  ]},
+{ id:'kim-asam', name:'Asam, Basa, dan pH', subj:'KIM', level:2, min:4, icon:'flask',
+  desc:'Pahami proton, skala logaritmik pH, dan reaksi netralisasi.',
+  body:[
+    'Menurut Brønsted–Lowry, asam adalah donor proton (H⁺) dan basa adalah akseptor proton. Definisi ini lebih luas daripada Arrhenius dan menjelaskan mengapa amonia bersifat basa meski tidak mengandung OH⁻.',
+    'Skala pH didefinisikan sebagai pH = −log₁₀[H⁺]. Pada 25°C, pH 7 netral, di bawah 7 asam, dan di atas 7 basa. Karena logaritmik, setiap selisih satu unit pH berarti perbedaan konsentrasi H⁺ sepuluh kali lipat — larutan pH 3 seratus kali lebih asam daripada pH 5.',
+    'Reaksi netralisasi antara asam dan basa menghasilkan garam dan air. Titrasi memanfaatkan reaksi ini dengan indikator untuk menentukan konsentrasi larutan yang belum diketahui.'
+  ],
+  keys:['Asam donor proton; basa akseptor proton.','pH logaritmik: selisih 1 unit = 10× konsentrasi H⁺.','Netralisasi: asam + basa → garam + air.'],
+  formula:'pH = −log₁₀[H⁺]',
+  quiz:[
+    {q:'Dibandingkan larutan pH 5, konsentrasi H⁺ larutan pH 3 adalah…', opts:['2 kali lebih besar','100 kali lebih besar','Setengahnya'], a:1, why:'Selisih 2 unit pH = 10² = 100 kali lipat konsentrasi H⁺. Skala pH bersifat logaritmik, bukan linear.'},
+    {q:'Reaksi netralisasi asam dengan basa menghasilkan…', opts:['Garam dan air','Gas oksigen','Logam murni'], a:0, why:'H⁺ dari asam bergabung dengan OH⁻ dari basa membentuk air, sisa ionnya membentuk garam.'}
+  ]},
+{ id:'bio-evolusi', name:'Evolusi dan Seleksi Alam', subj:'BIO', level:2, min:5, icon:'leaf',
+  desc:'Telusuri variasi terwariskan dan mekanisme seleksi alam.',
+  body:[
+    'Setiap populasi menyimpan variasi sifat yang terwariskan. Mutasi dan rekombinasi genetik adalah sumber utama variasi ini — keduanya muncul tanpa arah, bukan sebagai jawaban atas kebutuhan organisme.',
+    'Seleksi alam bekerja pada variasi yang sudah ada: individu dengan sifat yang meningkatkan keberhasilan bertahan hidup dan reproduksi mewariskan lebih banyak salinan gennya. Dari generasi ke generasi, sifat tersebut menjadi lebih umum dalam populasi. Individu tidak berubah sesuai keinginan; populasilah yang berubah komposisinya.',
+    'Contoh yang dapat diamati langsung adalah resistensi antibiotik: bakteri yang kebetulan resisten bertahan saat antibiotik diberikan, lalu berkembang biak hingga mendominasi. Bila populasi terisolasi cukup lama, akumulasi perbedaan dapat menghasilkan spesies baru.'
+  ],
+  keys:['Mutasi dan rekombinasi menyediakan variasi tanpa arah.','Seleksi menyaring variasi lewat keberhasilan reproduksi.','Populasi yang berubah, bukan individu yang beradaptasi sengaja.'],
+  formula:null,
+  quiz:[
+    {q:'Seleksi alam bekerja terutama pada…', opts:['Individu yang mengubah dirinya sesuai kebutuhan','Variasi terwariskan yang sudah ada dalam populasi','Keinginan organisme untuk bertahan'], a:1, why:'Seleksi hanya dapat menyaring variasi yang tersedia dan terwariskan; ia tidak menciptakan sifat baru sesuai kebutuhan.'},
+    {q:'Resistensi antibiotik menyebar dalam populasi bakteri karena…', opts:['Bakteri berlatih melawan antibiotik','Bakteri resisten bertahan dan berkembang biak','Antibiotik menjadi semakin lemah'], a:1, why:'Bakteri yang kebetulan resisten lolos dari seleksi antibiotik dan mewariskan sifat resisten ke keturunannya.'}
+  ]}
+];
+
+/* Bank soal asesmen — 6 per tingkat, campuran tiga mata pelajaran */
+const BANK = [
+  [
+    {subj:'FIS', q:'Penumpang terdorong ke depan saat bus direm mendadak. Ini paling tepat dijelaskan oleh…', opts:['Gaya tambahan ke arah depan','Hukum I Newton (inersia)','Gesekan yang menjadi nol'], a:1, why:'Tubuh mempertahankan gerak lurusnya (inersia) sementara bus melambat — Hukum I Newton.'},
+    {subj:'FIS', q:'Satuan SI untuk kuat arus listrik adalah…', opts:['Volt','Ampere','Ohm'], a:1, why:'Ampere adalah besaran pokok SI untuk kuat arus; volt untuk tegangan dan ohm untuk hambatan.'},
+    {subj:'BIO', q:'Organel yang menghasilkan ATP melalui respirasi sel adalah…', opts:['Mitokondria','Nukleus','Ribosom'], a:0, why:'Mitokondria memecah glukosa dengan oksigen untuk memanen energi dalam bentuk ATP.'},
+    {subj:'BIO', q:'Struktur yang dimiliki sel tumbuhan tetapi tidak dimiliki sel hewan adalah…', opts:['Membran sel','Dinding sel dan kloroplas','Ribosom'], a:1, why:'Dinding sel selulosa dan kloroplas khas tumbuhan; membran sel dan ribosom dimiliki keduanya.'},
+    {subj:'KIM', q:'Manakah yang merupakan perubahan kimia?', opts:['Gula larut dalam air','Nasi menjadi basi','Lilin meleleh'], a:1, why:'Pembasian membentuk zat baru melalui aktivitas mikroba; melarut dan meleleh hanya perubahan fisika.'},
+    {subj:'KIM', q:'Zat murni yang hanya terdiri dari satu jenis atom disebut…', opts:['Senyawa','Unsur','Campuran'], a:1, why:'Unsur tersusun dari satu jenis atom, misalnya oksigen (O₂) atau besi (Fe).'}
+  ],
+  [
+    {subj:'FIS', q:'Gelombang berfrekuensi 5 Hz dengan panjang gelombang 2 m memiliki laju…', opts:['2,5 m/s','7 m/s','10 m/s'], a:2, why:'v = f × λ = 5 × 2 = 10 m/s.'},
+    {subj:'FIS', q:'Bunyi tidak dapat merambat melalui…', opts:['Udara','Ruang hampa','Air'], a:1, why:'Bunyi adalah gelombang mekanik yang memerlukan medium; ruang hampa tidak memiliki partikel untuk bergetar.'},
+    {subj:'BIO', q:'Dalam model logistik, saat populasi mendekati daya dukung, pertumbuhan bersih…', opts:['Mendekati nol','Semakin cepat','Negatif dan konstan'], a:0, why:'Kelahiran dan kematian hampir seimbang saat sumber daya menipis, sehingga pertumbuhan bersih menuju nol.'},
+    {subj:'BIO', q:'Persilangan Aa × aa menghasilkan rasio fenotipe dominan : resesif…', opts:['3 : 1','1 : 1','Semua dominan'], a:1, why:'Aa × aa → ½ Aa (dominan) : ½ aa (resesif), yaitu 1 : 1. Ini disebut uji silang (test cross).'},
+    {subj:'KIM', q:'Pernyataan yang benar tentang katalis adalah…', opts:['Habis terpakai saat reaksi','Menurunkan energi aktivasi','Mengubah nilai tetapan K'], a:1, why:'Katalis menyediakan jalur dengan Ea lebih rendah, tidak habis, dan tidak mengubah posisi kesetimbangan.'},
+    {subj:'KIM', q:'Perlakuan yang TIDAK mempercepat laju reaksi adalah…', opts:['Menaikkan suhu','Mengubah bongkahan menjadi serbuk','Mendinginkan campuran'], a:2, why:'Pendinginan memperlambat gerak partikel sehingga tumbukan efektif berkurang — laju menurun.'}
+  ],
+  [
+    {subj:'FIS', q:'Jika radius orbit melingkar digandakan, energi mekanik totalnya menjadi…', opts:['Setengah nilai semula (kurang negatif)','Dua kali lebih negatif','Tetap'], a:0, why:'E = −GMm/(2r): radius dua kali membuat E setengah nilai negatifnya — lebih dekat nol, energi naik.'},
+    {subj:'FIS', q:'Dibandingkan satelit di orbit rendah, satelit di orbit tinggi bergerak…', opts:['Lebih lambat','Lebih cepat','Sama cepat'], a:0, why:'v = √(GM/r): makin besar r, makin kecil kecepatan orbit yang diperlukan.'},
+    {subj:'BIO', q:'Sifat menjadi lebih umum dalam populasi melalui seleksi alam bila sifat itu…', opts:['Meningkatkan keberhasilan reproduksi','Selalu membuat individu lebih kuat','Sesuai keinginan individu'], a:0, why:'Ukuran keberhasilan evolusi adalah kontribusi gen ke generasi berikutnya, bukan kekuatan semata.'},
+    {subj:'BIO', q:'Sumber utama variasi genetik dalam populasi adalah…', opts:['Mutasi dan rekombinasi','Penggunaan organ tubuh','Lingkungan yang langsung mengubah gen'], a:0, why:'Mutasi menciptakan alel baru dan rekombinasi mengacak kombinasinya; keduanya tidak terarah.'},
+    {subj:'KIM', q:'Untuk A ⇌ B pada suhu dan volume tetap, menambahkan A membuat Q…', opts:['Turun, lalu bergeser ke produk','Naik, lalu bergeser ke reaktan','Tetap, tidak ada pergeseran'], a:0, why:'Q = [B]/[A]; penyebut membesar sehingga Q < K dan reaksi bersih bergerak ke arah B.'},
+    {subj:'KIM', q:'Konsentrasi H⁺ larutan pH 4 dibandingkan larutan pH 6 adalah…', opts:['100 kali lebih besar','2 kali lebih besar','100 kali lebih kecil'], a:0, why:'Selisih 2 unit pH = 10² kali lipat; pH lebih kecil berarti H⁺ lebih besar.'}
+  ]
+];
+const TOTAL_Q = LESSONS.reduce(function(n,l){return n+l.quiz.length;},0) + BANK.reduce(function(n,b){return n+b.length;},0);
+const PASS = 70, EXAM_SECONDS = 480;
+
+/* ================= STATE & PENYIMPANAN ================= */
+const STORE_KEY = 'sainslab-progress-v1';
+let storageOK = true;
+const state = { view:'home', level:0, subject:'ALL', query:'', lessonId:null, lq:{}, backScroll:0, resetAsk:false };
+let done = [], history = [], bests = {};
+const A = { phase:'setup', mode:'latihan', level:0, qs:[], i:0, max:0, ans:[], locked:[], remain:EXAM_SECONDS, t0:0, used:0, score:0, confirming:false, fresh:false };
+
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.done)) done = d.done.filter(function(id){ return LESSONS.some(function(l){return l.id===id;}); });
+    if(Array.isArray(d.history)) history = d.history.slice(0,10);
+    if(d.bests && typeof d.bests==='object') bests = d.bests;
+  }catch(e){ storageOK = false; }
+}
+function persist(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify({done:done, history:history, bests:bests})); }
+  catch(e){ storageOK = false; paintFootNote(); }
+}
+
+/* ================= UTIL ================= */
+const $ = function(s){ return document.querySelector(s); };
+const main = $('#main');
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function shuffle(arr){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function fmtTime(s){ s=Math.max(0,s); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function fmtDate(iso){ try{ const d=new Date(iso); return d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function lessonById(id){ return LESSONS.find(function(l){return l.id===id;}); }
+function doneCount(){ return done.length; }
+function subjDone(sk){ return LESSONS.filter(function(l){return l.subj===sk && done.indexOf(l.id)>=0;}).length; }
+function levelDone(lv){ return LESSONS.filter(function(l){return l.level===lv && done.indexOf(l.id)>=0;}).length; }
+function ringSVG(size, pct, color, stroke, cls){
+  const r = (size/2) - stroke; const c = 2*Math.PI*r;
+  const off = c*(1-pct);
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true">'+
+    '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="#ece6f5" stroke-width="'+stroke+'"/>'+
+    '<circle class="'+(cls||'')+'" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+stroke+'" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(cls?c.toFixed(1):off.toFixed(1))+'" data-ring="'+off.toFixed(1)+'"/></svg>';
+}
+
+/* ================= KOMPONEN ================= */
+function levelSeg(scope){
+  return '<div class="seg" role="group" aria-label="Tingkat belajar">'+LEVELS.map(function(n,i){
+    return '<button type="button" class="seg-btn" data-action="set-level" data-level="'+i+'" aria-pressed="'+(state.level===i)+'">'+n+'</button>';
+  }).join('')+'</div>';
+}
+function subjChips(){
+  let h = '<div class="filters" role="group" aria-label="Filter mata pelajaran"><button type="button" class="chip" data-action="set-subject" data-subject="ALL" aria-pressed="'+(state.subject==='ALL')+'">Semua</button>';
+  Object.keys(SUBJECTS).forEach(function(k){
+    const s = SUBJECTS[k];
+    h += '<button type="button" class="chip" data-action="set-subject" data-subject="'+k+'" aria-pressed="'+(state.subject===k)+'">'+icon(s.icon,15)+s.label+'</button>';
+  });
+  return h+'</div>';
+}
+function filteredLessons(){
+  const q = state.query.trim().toLowerCase();
+  return LESSONS.filter(function(l){
+    if(l.level!==state.level) return false;
+    if(state.subject!=='ALL' && l.subj!==state.subject) return false;
+    if(q){
+      const hay = (l.name+' '+l.desc+' '+SUBJECTS[l.subj].label+' '+l.body.join(' ')).toLowerCase();
+      if(hay.indexOf(q)<0) return false;
+    }
+    return true;
+  });
+}
+function modCard(l, idx){
+  const s = SUBJECTS[l.subj]; const isDone = done.indexOf(l.id)>=0;
+  return '<article class="mod" role="button" tabindex="0" data-action="open-lesson" data-id="'+l.id+'" aria-label="Buka materi '+esc(l.name)+'" data-reveal style="--d:'+Math.min(idx,5)*70+'ms">'+
+    '<div class="mod-band" style="background:'+s.tint+';color:'+s.ink+'">'+
+      '<span class="mod-band-ic">'+icon(l.icon,27)+'</span><b>'+s.label.toUpperCase()+'</b><span class="mod-level">'+LEVELS[l.level].toUpperCase()+'</span>'+
+      '<span class="mod-wm">'+icon(l.icon,128)+'</span>'+
+    '</div>'+
+    '<div class="mod-body"><h3>'+esc(l.name)+'</h3><p>'+esc(l.desc)+'</p>'+
+      '<div class="mod-meta"><span>'+icon('clock',14)+l.min+' mnt baca</span><span>'+icon('clipboard',14)+l.quiz.length+' soal latihan</span></div>'+
+      '<div class="mod-foot'+(isDone?' done':'')+'">'+(isDone?'<span style="display:inline-flex;align-items:center;gap:7px">'+icon('check',16)+'Selesai · Baca ulang</span>':'Buka materi')+icon('arrow',17)+'</div>'+
+    '</div></article>';
+}
+function gridHTML(){
+  const list = filteredLessons();
+  if(!list.length){
+    return '<div class="empty">'+icon('search',44)+'<h3>Tidak ada materi yang cocok</h3><p>'+(state.query?'Tidak ditemukan hasil untuk “'+esc(state.query)+'” pada filter ini.':'Coba tingkat atau mata pelajaran lain.')+'</p><button type="button" class="btn btn-soft btn-sm" data-action="clear-filters">'+icon('retry',15)+'Atur ulang filter</button></div>';
+  }
+  return list.map(modCard).join('');
+}
+function secHead(eyebrow, title, sub, right){
+  return '<div class="sec-head"><div><p class="eyebrow">'+eyebrow+'</p><h2 class="sec-title">'+title+'</h2>'+(sub?'<p class="sec-sub">'+sub+'</p>':'')+'</div>'+(right||'')+'</div>';
+}
+function artwork(){
+  return '<svg viewBox="0 0 420 290" style="width:100%;height:100%" aria-hidden="true">'+
+  '<defs><radialGradient id="sl-orb" cx=".33" cy=".25"><stop stop-color="#eee4ff"/><stop offset=".43" stop-color="#b99bfc"/><stop offset="1" stop-color="#6641bc"/></radialGradient>'+
+  '<pattern id="sl-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#c8a6ff" stroke-opacity=".15"/></pattern></defs>'+
+  '<circle cx="222" cy="145" r="138" fill="url(#sl-grid)"/>'+
+  [73,103,132].map(function(r){return '<circle cx="222" cy="145" r="'+r+'" fill="none" stroke="#d8bfff" stroke-opacity=".21" stroke-dasharray="3 6"/>';}).join('')+
+  '<g transform="translate(222 145)" fill="none" stroke-width="1.8">'+
+  [-54,5,64].map(function(angle,i){
+    const cols=['#bc9ffc','#eedfff','#a786fb']; const cls=['spin','spin spin-b','spin spin-c'][i];
+    return '<g transform="rotate('+angle+')"><g class="'+cls+'"><ellipse rx="127" ry="44" stroke="'+cols[i]+'"/><circle cx="'+(i===1?-102:101)+'" cy="'+(i===1?26:-27)+'" r="'+(i===1?7:5)+'" fill="'+(i===1?'#d8f38d':'#e5d2ff')+'"/></g></g>';
+  }).join('')+
+  '<g class="nucleus"><circle r="36" fill="url(#sl-orb)" stroke="#d9c3ff"/><ellipse cx="-10" cy="-12" rx="13" ry="7" transform="rotate(-27)" fill="#fff" opacity=".19"/></g></g>'+
+  '<path d="M74 52v20m-10-10h20m268 123v24m-12-12h24M101 212v12m-6-6h12m240-174v16m-8-8h16" stroke="#e0cbff" stroke-width="2"/>'+
+  '<circle class="drift" cx="303" cy="243" r="3" fill="#d8f38d"/><circle class="drift drift-b" cx="144" cy="31" r="3" fill="#e6d1ff"/></svg>';
+}
+
+/* ================= VIEWS ================= */
+function continueBanner(){
+  const next = LESSONS.find(function(l){return done.indexOf(l.id)<0;});
+  if(!next){
+    return '<div class="continue" data-reveal><div class="continue-l"><span class="continue-ic" style="background:var(--lime);color:var(--lime-ink)">'+icon('trophy',22)+'</span><div><p class="eyebrow" style="color:var(--ok)">Semua modul selesai</p><h3>Kurikulum tuntas — saatnya menguji dirimu</h3><small>12 dari 12 modul telah kamu pelajari.</small></div></div><button type="button" class="btn btn-primary btn-sm" data-action="nav" data-view="asesmen">'+icon('clipboard',16)+'Buka asesmen</button></div>';
+  }
+  const s = SUBJECTS[next.subj];
+  const label = doneCount()===0 ? 'Mulai dari sini' : 'Lanjutkan belajar';
+  return '<div class="continue" data-reveal><div class="continue-l"><span class="continue-ic" style="background:'+s.tint+';color:'+s.ink+'">'+icon(next.icon,22)+'</span><div><p class="eyebrow">'+label+'</p><h3>'+esc(next.name)+'</h3><small>'+s.label+' · '+LEVELS[next.level]+' · '+next.min+' menit baca</small></div></div><button type="button" class="btn btn-soft btn-sm" data-action="open-lesson" data-id="'+next.id+'">Buka modul'+icon('arrow',15,'ic-arrow')+'</button></div>';
+}
+function homeView(){
+  return '<section class="hero" data-reveal>'+
+    '<div class="hero-art">'+artwork()+'</div><div class="hero-art-m">'+icon('atom',230)+'</div>'+
+    '<div class="hero-in">'+
+      '<span class="hero-badge">'+icon('spark',13)+'LABORATORIUM BELAJAR DIGITAL</span>'+
+      '<h1>Jelajahi dunia sains,<br class="br-d"> <span>satu langkah demi satu.</span></h1>'+
+      '<p>Dari rasa ingin tahu hingga pemahaman mendalam. Pelajari fisika, biologi, dan kimia sesuai ritmemu, lalu uji pemahamanmu lewat asesmen bertingkat.</p>'+
+      '<div class="hero-meta"><span>'+icon('book',14)+LESSONS.length+' modul terkurasi</span><span>'+icon('clipboard',14)+TOTAL_Q+' soal & pembahasan</span><span>'+icon('layers',14)+'3 tingkat kesulitan</span></div>'+
+      '<div class="hero-cta"><button type="button" class="btn btn-lime" data-action="nav" data-view="materi">Mulai Belajar'+icon('arrow',17,'ic-arrow')+'</button><button type="button" class="btn btn-hero" data-action="nav" data-view="asesmen">'+icon('clipboard',17)+'Ikuti Asesmen</button></div>'+
+    '</div></section>'+
+    '<section class="stats" aria-label="Ringkasan belajar" data-reveal style="--d:90ms">'+
+      '<div class="stat"><span class="stat-ic" style="background:var(--fis-tint);color:var(--fis-ink)">'+icon('book',21)+'</span><div><b>'+LESSONS.length+'</b><small>Modul belajar</small></div></div>'+
+      '<div class="stat"><span class="stat-ic" style="background:var(--bio-tint);color:var(--bio-ink)">'+icon('chart',21)+'</span><div><b>3</b><small>Tingkat kesulitan</small></div></div>'+
+      '<div class="stat"><span class="stat-ic" style="background:var(--kim-tint);color:var(--kim-ink)">'+icon('clipboard',21)+'</span><div><b id="stat-done">'+doneCount()+'/'+LESSONS.length+'</b><small>Modul diselesaikan</small></div></div>'+
+    '</section>'+
+    continueBanner()+
+    '<section style="margin-top:34px" aria-label="Jalur pembelajaran">'+
+      secHead('Jalur Pembelajaran','Eksplorasi Materi','Pilih tingkat dan mulai dari topik yang menarik bagimu.', levelSeg())+
+      '<div class="grid" id="grid">'+gridHTML()+'</div>'+
+    '</section>';
+}
+function materiView(){
+  const n = filteredLessons().length;
+  return '<section aria-label="Katalog materi">'+
+    secHead('Katalog Materi','Semua Materi',''+LESSONS.length+' modul dengan konsep kunci, rumus, dan latihan pemahaman.', subjChips())+
+    '<div class="toolbar">'+levelSeg()+
+      '<input type="search" class="search" id="search" placeholder="Cari topik… mis. gelombang, sel, pH" aria-label="Cari materi" value="'+esc(state.query)+'">'+
+    '</div>'+
+    '<p class="result-count" id="result-count">Menampilkan '+n+' dari '+LESSONS.length+' modul</p>'+
+    '<div class="grid" id="grid">'+gridHTML()+'</div>'+
+  '</section>';
+}
+function lqBlock(l, qi){
+  const q = l.quiz[qi]; const picked = state.lq[qi];
+  const answered = picked !== undefined;
+  let opts = q.opts.map(function(o,n){
+    let cls='opt', mark='', dis='';
+    if(answered){
+      dis=' disabled';
+      if(n===q.a){ cls+=' is-correct'; mark=icon('check',16); }
+      else if(n===picked){ cls+=' is-wrong'; mark=icon('x',16); }
+      else cls+=' dim';
+    }
+    return '<button type="button" role="radio" aria-checked="'+(picked===n)+'" class="'+cls+'" data-action="lq-answer" data-q="'+qi+'" data-n="'+n+'"'+dis+'><span class="opt-key">'+ABC[n]+'</span><span class="opt-label">'+esc(o)+'</span><span class="opt-mark">'+mark+'</span></button>';
+  }).join('');
+  let why='';
+  if(answered){
+    const ok = picked===q.a;
+    why = '<div class="why '+(ok?'ok':'bad')+'"><b>'+(ok?'Benar!':'Belum tepat — kunci: '+ABC[q.a]+'. '+esc(q.opts[q.a]))+'</b>'+esc(q.why)+'</div>';
+  }
+  return '<fieldset class="lq" id="lq-'+qi+'"><legend>'+(qi+1)+'. '+esc(q.q)+'</legend><div class="opts" role="radiogroup" aria-label="Pilihan jawaban soal '+(qi+1)+'">'+opts+'</div><div class="lq-why">'+why+'</div></fieldset>';
+}
+function lessonActions(l){
+  const isDone = done.indexOf(l.id)>=0;
+  const peers = LESSONS.filter(function(x){return x.level===l.level;});
+  const idx = peers.findIndex(function(x){return x.id===l.id;});
+  const next = peers[idx+1];
+  let right;
+  if(next){
+    right = '<button type="button" class="btn btn-ghost" data-action="open-lesson" data-id="'+next.id+'"><span style="text-align:left"><small style="display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--faint)">BERIKUTNYA</small>'+esc(next.name)+'</span>'+icon('arrow',17,'ic-arrow')+'</button>';
+  } else {
+    right = '<button type="button" class="btn btn-ghost" data-action="exam-level" data-level="'+l.level+'">Uji tingkat '+LEVELS[l.level]+''+icon('arrow',17,'ic-arrow')+'</button>';
+  }
+  const left = isDone
+    ? '<span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="done-chip">'+icon('check',18)+'Modul selesai</span><button type="button" class="btn btn-ghost btn-sm" data-action="undone" data-id="'+l.id+'">Tandai belum</button></span>'
+    : '<button type="button" class="btn btn-primary" data-action="mark-done" data-id="'+l.id+'">'+icon('check',17)+'Tandai selesai</button>';
+  return left+right;
+}
+function lessonView(){
+  const l = lessonById(state.lessonId); if(!l){ state.lessonId=null; return materiView(); }
+  const s = SUBJECTS[l.subj];
+  const peers = LESSONS.filter(function(x){return x.level===l.level;});
+  const pos = peers.findIndex(function(x){return x.id===l.id;})+1;
+  return '<article class="lesson">'+
+    '<button type="button" class="back-btn" data-action="back-lessons">'+icon('chevL',17)+'Semua materi</button>'+
+    '<p class="lesson-eyebrow" style="color:'+s.ink+'">'+s.label.toUpperCase()+'<small>· '+LEVELS[l.level]+' · Modul '+pos+' dari '+peers.length+'</small></p>'+
+    '<h1>'+esc(l.name)+'</h1>'+
+    '<div class="lesson-meta"><span>'+icon('clock',15)+l.min+' menit baca</span><span>'+icon('clipboard',15)+l.quiz.length+' soal cek pemahaman</span><span>'+icon(l.icon,15)+s.label+'</span></div>'+
+    '<div class="lesson-body">'+l.body.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+
+      (l.formula?'<div class="formula" style="background:'+s.tint+';color:'+s.ink+'">'+esc(l.formula)+'</div>':'')+
+    '</div>'+
+    '<div class="keys"><h2>KONSEP KUNCI</h2><ul>'+l.keys.map(function(k){return '<li>'+icon('check',16,'','')+ '<span>'+esc(k)+'</span></li>'.replace('class="ic "','class="ic" style="color:'+s.ink+'"');}).join('')+'</ul></div>'+
+    '<div class="lquiz"><h2>Cek pemahaman</h2><p>Jawab dua soal singkat ini — umpan balik muncul seketika.</p>'+l.quiz.map(function(_,i){return lqBlock(l,i);}).join('')+'</div>'+
+    '<div class="lesson-actions" id="lesson-actions">'+lessonActions(l)+'</div>'+
+  '</article>';
+}
+/* --- Asesmen --- */
+function setupView(){
+  const best = bests[A.level];
+  return '<section class="panel">'+
+    '<h1>Asesmen Sains</h1><p class="lead">Enam soal campuran fisika, biologi, dan kimia. Pilih tingkat dan mode, lalu lihat nilai beserta pembahasan lengkapnya.</p>'+
+    '<div class="setup-row"><p class="setup-label">TINGKAT</p><div class="seg" role="group" aria-label="Tingkat asesmen">'+LEVELS.map(function(n,i){
+      return '<button type="button" class="seg-btn" data-action="setup-level" data-level="'+i+'" aria-pressed="'+(A.level===i)+'">'+n+'</button>';
+    }).join('')+'</div></div>'+
+    '<div class="setup-row"><p class="setup-label">MODE</p><div class="modes" role="radiogroup" aria-label="Mode asesmen">'+
+      '<button type="button" class="mode" role="radio" aria-checked="'+(A.mode==='latihan')+'" data-action="set-mode" data-mode="latihan"><span class="mode-ic">'+icon('zap',19)+'</span><span><b>Latihan</b><small>Umpan balik & pembahasan langsung setelah tiap jawaban. Tanpa batas waktu.</small></span><span class="mode-check">'+icon('check',17)+'</span></button>'+
+      '<button type="button" class="mode" role="radio" aria-checked="'+(A.mode==='ujian')+'" data-action="set-mode" data-mode="ujian"><span class="mode-ic">'+icon('timer',19)+'</span><span><b>Ujian</b><small>6 soal dalam 8 menit. Bebas pindah soal; pembahasan dibuka setelah dikumpulkan.</small></span><span class="mode-check">'+icon('check',17)+'</span></button>'+
+    '</div></div>'+
+    '<div class="setup-foot"><button type="button" class="btn btn-primary" data-action="start-exam">'+icon('clipboard',17)+'Mulai '+(A.mode==='ujian'?'Ujian':'Latihan')+'</button>'+
+      '<span class="setup-note">'+icon('info',15)+'6 soal · 3 mata pelajaran · ambang lulus '+PASS+'</span>'+
+      (best!=null?'<span class="best-chip">'+icon('trophy',14)+'Terbaik: '+best+'</span>':'')+
+    '</div>'+
+  '</section>';
+}
+function questionHTML(){
+  const q = A.qs[A.i]; const picked = A.ans[A.i];
+  const locked = A.mode==='latihan' && A.locked[A.i];
+  const opts = q.opts.map(function(o,n){
+    let cls='opt', mark='', dis='';
+    if(locked){
+      dis=' disabled';
+      if(n===q.a){ cls+=' is-correct'; mark=icon('check',16); }
+      else if(n===picked){ cls+=' is-wrong'; mark=icon('x',16); }
+      else cls+=' dim';
+    } else if(picked===n){ cls+=' sel'; }
+    return '<button type="button" role="radio" aria-checked="'+(picked===n)+'" class="'+cls+'" data-action="answer" data-n="'+n+'"'+dis+'><span class="opt-key">'+ABC[n]+'</span><span class="opt-label">'+esc(o)+'</span><span class="opt-mark">'+mark+'</span></button>';
+  }).join('');
+  let why='';
+  if(locked){
+    const ok = picked===q.a;
+    why = '<div class="why '+(ok?'ok':'bad')+'"><b>'+(ok?'Benar!':'Belum tepat — kunci: '+ABC[q.a]+'. '+esc(q.opts[q.a]))+'</b>'+esc(q.why)+'</div>';
+  }
+  return '<fieldset class="q q-anim"><legend class="q-text">'+(A.i+1)+'. '+esc(q.q)+'</legend>'+
+    '<div class="opts" role="radiogroup" aria-label="Pilihan jawaban">'+opts+'</div><div id="why-slot">'+why+'</div></fieldset>';
+}
+function dotsHTML(){
+  return A.qs.map(function(_,k){
+    const answered = A.ans[k]!=null;
+    const reachable = A.mode==='ujian' || k<=A.max;
+    return '<button type="button" class="dot'+(answered?' answered':'')+(k===A.i?' current':'')+'" data-action="jump" data-i="'+k+'"'+(reachable?'':' disabled')+' aria-label="Soal '+(k+1)+(answered?', sudah dijawab':', belum dijawab')+'">'+(k+1)+'</button>';
+  }).join('');
+}
+function runView(){
+  const isLast = A.i===A.qs.length-1;
+  const nextDisabled = A.mode==='latihan' && A.ans[A.i]==null;
+  return '<section class="panel" aria-label="Asesmen berjalan">'+
+    '<div class="run-top"><span class="run-tag">'+LEVELS[A.level].toUpperCase()+' · '+(A.mode==='ujian'?'UJIAN':'LATIHAN')+'</span>'+
+      '<span class="run-right">'+(A.mode==='ujian'?'<span class="timer" id="timer">'+icon('timer',16)+'<b id="timer-num">'+fmtTime(A.remain)+'</b></span>':'')+'<span class="run-count" id="run-count">Soal '+(A.i+1)+' / '+A.qs.length+'</span></span></div>'+
+    '<div class="track"><i id="run-track" style="width:'+((A.i+1)/A.qs.length*100)+'%"></i></div>'+
+    '<div class="dots" id="dots">'+dotsHTML()+'<span class="kbd-hint">Pintasan: 1–4 menjawab · ← → pindah soal</span></div>'+
+    '<div id="qbox">'+questionHTML()+'</div>'+
+    '<div id="confirm-slot"></div>'+
+    '<div class="run-foot">'+
+      (A.i>0?'<button type="button" class="btn btn-ghost" data-action="prev-q">'+icon('chevL',17)+'Sebelumnya</button>':'<span></span>')+
+      '<button type="button" class="btn btn-primary" id="next-btn" data-action="next-q"'+(nextDisabled?' disabled':'')+'>'+(isLast?'Kumpulkan jawaban':'Lanjut')+icon('arrow',17,'ic-arrow')+'</button>'+
+    '</div>'+
+  '</section>';
+}
+function verdictOf(score){
+  if(score===100) return ['Sempurna!','Enam dari enam benar. Kamu menguasai tingkat ini — coba tingkat berikutnya.'];
+  if(score>=80) return ['Luar biasa!','Pemahamanmu kuat. Baca pembahasan soal yang meleset untuk menutup celah terakhir.'];
+  if(score>=PASS) return ['Lulus','Kamu melewati ambang '+PASS+'. Tinjau pembahasannya, lalu lanjutkan ke tingkat berikutnya.'];
+  if(score>=50) return ['Hampir sampai','Fondasinya sudah ada. Pelajari kembali modul terkait lewat pembahasan di bawah.'];
+  return ['Terus berlatih','Buka lagi materi tingkat ini, pahami konsep kuncinya, lalu coba kembali.'];
+}
+function resultView(){
+  const correct = A.qs.filter(function(q,k){return A.ans[k]===q.a;}).length;
+  const v = verdictOf(A.score);
+  const bySubj = {};
+  A.qs.forEach(function(q,k){
+    if(!bySubj[q.subj]) bySubj[q.subj]={ok:0,n:0};
+    bySubj[q.subj].n++; if(A.ans[k]===q.a) bySubj[q.subj].ok++;
+  });
+  const pass = A.score>=PASS;
+  const review = A.qs.map(function(q,k){
+    const picked = A.ans[k];
+    const ok = picked===q.a;
+    const skip = picked==null;
+    const ic = skip?'skip':(ok?'ok':'bad');
+    const answers = skip
+      ? '<span class="skip-t">Tidak dijawab</span><span class="key">Kunci: '+ABC[q.a]+'. '+esc(q.opts[q.a])+'</span>'
+      : (ok
+        ? '<span class="yours-ok">Jawabanmu: '+ABC[picked]+'. '+esc(q.opts[picked])+' — benar</span>'
+        : '<span class="yours-bad">Jawabanmu: '+ABC[picked]+'. '+esc(q.opts[picked])+'</span><span class="key">Kunci: '+ABC[q.a]+'. '+esc(q.opts[q.a])+'</span>');
+    return '<div class="rev"><span class="rev-ic '+ic+'">'+icon(skip?'alert':(ok?'check':'x'),15)+'</span><div><p class="rev-q">'+(k+1)+'. '+esc(q.q)+'</p><div class="rev-a">'+answers+'</div><p class="rev-why">'+esc(q.why)+'</p></div></div>';
+  }).join('');
+  return '<section class="panel">'+
+    '<p class="eyebrow">Hasil · '+LEVELS[A.level]+' · '+(A.mode==='ujian'?'Ujian':'Latihan')+'</p>'+
+    '<div class="result-top" role="status">'+
+      '<div class="ring-box" id="score-ring">'+ringSVG(132, A.score/100, pass?'var(--ok-line)':'var(--brand)', 11, 'ring-fill')+
+        '<div class="ring-num"><b id="score-num">'+(A.fresh&&!reduced?'0':A.score)+'</b><small>dari 100</small></div></div>'+
+      '<div class="verdict"><h2>'+v[0]+'</h2><p>'+v[1]+'</p>'+
+        '<div class="verdict-meta"><span>'+icon('check',15)+correct+' dari '+A.qs.length+' benar</span><span>'+icon('clock',15)+'Waktu: '+fmtTime(A.used)+'</span>'+(bests[A.level]!=null?'<span>'+icon('trophy',15)+'Terbaik tingkat ini: '+bests[A.level]+'</span>':'')+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="breakdown">'+Object.keys(bySubj).map(function(k){
+      const s=SUBJECTS[k], b=bySubj[k];
+      return '<div class="bd-row"><span class="bd-name">'+icon(s.icon,16)+s.label+'</span><span class="bar"><i style="--c:'+s.bar+'" data-bar="'+(b.ok/b.n*100)+'"></i></span><b>'+b.ok+'/'+b.n+'</b></div>';
+    }).join('')+'</div>'+
+    '<div class="result-actions"><button type="button" class="btn btn-primary" data-action="retry-exam">'+icon('retry',17)+'Ulangi tingkat ini</button><button type="button" class="btn btn-soft" data-action="exam-setup">Ganti tingkat / mode</button><button type="button" class="btn btn-ghost" data-action="nav" data-view="materi">Kembali ke materi</button></div>'+
+    '<div class="review"><h3>Pembahasan lengkap</h3>'+review+'</div>'+
+  '</section>';
+}
+function asesmenView(){ return A.phase==='setup'?setupView():(A.phase==='run'?runView():resultView()); }
+/* --- Progres --- */
+const BADGES = [
+  {id:'first', icon:'spark', name:'Langkah Pertama', desc:'Selesaikan modul pertamamu', test:function(){return doneCount()>=1;}},
+  {id:'half', icon:'book', name:'Setengah Jalan', desc:'Selesaikan 6 modul', test:function(){return doneCount()>=6;}},
+  {id:'all', icon:'trophy', name:'Penjelajah Sains', desc:'Tuntaskan seluruh 12 modul', test:function(){return doneCount()>=LESSONS.length;}},
+  {id:'pass', icon:'check', name:'Lulus Pertama', desc:'Raih skor asesmen ≥ 70', test:function(){return Object.keys(bests).some(function(k){return bests[k]>=PASS;});}},
+  {id:'perfect', icon:'target', name:'Nilai Sempurna', desc:'Raih skor 100 di asesmen', test:function(){return Object.keys(bests).some(function(k){return bests[k]===100;});}},
+  {id:'master', icon:'award', name:'Naik Kelas', desc:'Lulus di ketiga tingkat', test:function(){return [0,1,2].every(function(k){return bests[k]!=null && bests[k]>=PASS;});}}
+];
+function unlockedIds(){ return BADGES.filter(function(b){return b.test();}).map(function(b){return b.id;}); }
+function progresView(){
+  const pct = doneCount()/LESSONS.length;
+  const hist = history.length
+    ? history.map(function(h){
+        const pass = h.score>=PASS;
+        return '<div class="hist-row"><div class="hist-l"><span class="hist-score'+(pass?' pass':'')+'">'+h.score+'</span><div class="hist-info"><b>'+LEVELS[h.level]+' · '+(h.mode==='ujian'?'Ujian':'Latihan')+'</b><small>'+fmtDate(h.d)+' · '+fmtTime(h.used||0)+'</small></div></div><span class="bar hist-bar"><i style="--c:'+(pass?'var(--ok-line)':'var(--brand)')+'" data-bar="'+h.score+'"></i></span></div>';
+      }).join('')
+    : '<p class="prog-empty">Belum ada riwayat asesmen. <button type="button" class="btn btn-soft btn-sm" style="margin-left:8px" data-action="nav" data-view="asesmen">Mulai asesmen pertama</button></p>';
+  const reset = state.resetAsk
+    ? '<div class="reset-confirm">'+icon('alert',18)+'<span>Hapus semua progres, riwayat, dan lencana di perangkat ini?</span><span class="sp"></span><button type="button" class="btn btn-danger btn-sm" data-action="reset-confirm">Ya, hapus</button><button type="button" class="btn btn-ghost btn-sm" data-action="reset-cancel">Batal</button></div>'
+    : '<p>Tersimpan otomatis di peramban ini.</p><button type="button" class="btn btn-danger-ghost btn-sm" data-action="reset-request">'+icon('trash',15)+'Atur ulang progres</button>';
+  return '<section aria-label="Progres belajar">'+
+    secHead('Perjalananmu','Progres Belajar','Pantau modul, lencana, dan riwayat asesmenmu.')+
+    '<div class="prog-grid">'+
+      '<div class="prog-card prog-overview" data-reveal>'+
+        '<div class="ring-box">'+ringSVG(112,pct,'var(--brand)',10,'ring-fill')+'<div class="ring-num"><b>'+Math.round(pct*100)+'%</b><small>tuntas</small></div></div>'+
+        '<h3>'+doneCount()+' dari '+LESSONS.length+' modul selesai</h3>'+
+        '<div class="prog-levels">'+LEVELS.map(function(n,i){return '<span>'+n+' '+levelDone(i)+'/4</span>';}).join('')+'</div>'+
+      '</div>'+
+      '<div class="prog-card" data-reveal style="--d:80ms"><div class="subj-rows">'+Object.keys(SUBJECTS).map(function(k){
+        const s=SUBJECTS[k], n=subjDone(k);
+        return '<div class="subj-row"><span class="subj-ic" style="background:'+s.tint+';color:'+s.ink+'">'+icon(s.icon,21)+'</span><div><div class="subj-line"><span>'+s.label+'</span><small>'+n+'/4 modul</small></div><span class="bar"><i style="--c:'+s.bar+'" data-bar="'+(n/4*100)+'"></i></span></div></div>';
+      }).join('')+'</div></div>'+
+    '</div>'+
+    '<div style="margin-top:32px">'+secHead('Pencapaian','Lencana','Enam lencana untuk memetakan perjalanan belajarmu.')+
+      '<div class="badges">'+BADGES.map(function(b,i){
+        const on = b.test();
+        return '<div class="badge'+(on?' on':'')+'" data-reveal style="--d:'+i*60+'ms"><span class="badge-ic">'+icon(b.icon,19)+'</span><div><b>'+b.name+'</b><small>'+b.desc+'</small><span class="st">'+(on?icon('check',12)+'Terbuka':icon('clock',12)+'Terkunci')+'</span></div></div>';
+      }).join('')+'</div>'+
+    '</div>'+
+    '<div style="margin-top:32px">'+secHead('Riwayat','Asesmen Terakhir','Hingga 10 percobaan terbaru di perangkat ini.')+'<div class="hist">'+hist+'</div></div>'+
+    '<div class="reset-zone" id="reset-slot">'+reset+'</div>'+
+  '</section>';
+}
+
+/* ================= RENDER & SINKRONISASI ================= */
+const NAV = [['home','Beranda','home'],['materi','Materi','book'],['asesmen','Asesmen','clipboard'],['progres','Progres','chart']];
+let timerId = null, countRaf = 0, io = null;
+
+function buildNav(){
+  $('#main-nav').innerHTML = NAV.map(function(n){
+    return '<button type="button" class="nav-btn" data-action="nav" data-view="'+n[0]+'">'+icon(n[2],17)+'<span>'+n[1]+'</span></button>';
+  }).join('');
+  $('#logo-mark').innerHTML = icon('atom',22);
+}
+function syncNav(){
+  document.querySelectorAll('.nav-btn').forEach(function(b){
+    if(b.dataset.view===state.view) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+}
+function syncChip(){
+  const pct = doneCount()/LESSONS.length;
+  const r=8, c=2*Math.PI*r, off=c*(1-pct);
+  $('#hdr-chip').innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" style="transform:rotate(-90deg)" aria-hidden="true"><circle cx="10" cy="10" r="'+r+'" fill="none" stroke="#ece6f5" stroke-width="3"/><circle cx="10" cy="10" r="'+r+'" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>'+doneCount()+'/'+LESSONS.length+' selesai';
+  const sd = $('#stat-done'); if(sd) sd.textContent = doneCount()+'/'+LESSONS.length;
+}
+function paintFootNote(){
+  $('#foot-note').innerHTML = storageOK
+    ? icon('check',14)+'Progres tersimpan otomatis di perangkat ini'
+    : icon('info',14)+'Progres hanya tersimpan selama halaman ini terbuka';
+}
+function setupReveal(){
+  const els = document.querySelectorAll('[data-reveal]:not(.in)');
+  if(reduced || !('IntersectionObserver' in window)){ els.forEach(function(el){el.classList.add('in');}); return; }
+  if(io) io.disconnect();
+  io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+  },{threshold:.1,rootMargin:'0px 0px -20px 0px'});
+  els.forEach(function(el){ io.observe(el); });
+}
+function animateBars(){
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    document.querySelectorAll('[data-bar]').forEach(function(el){ el.style.width = el.dataset.bar+'%'; });
+    document.querySelectorAll('[data-ring]').forEach(function(el){ el.style.strokeDashoffset = el.dataset.ring; });
+  });});
+}
+function countUp(el, to){
+  const t0 = performance.now(), dur = 950;
+  function step(t){
+    const p = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-p,3);
+    el.textContent = Math.round(to*e);
+    if(p<1) countRaf = requestAnimationFrame(step);
+  }
+  countRaf = requestAnimationFrame(step);
+}
+function render(){
+  cancelAnimationFrame(countRaf);
+  stopTimer();
+  main.innerHTML = state.lessonId ? lessonView() : ({home:homeView, materi:materiView, asesmen:asesmenView, progres:progresView})[state.view]();
+  syncNav(); syncChip(); setupReveal(); animateBars();
+  main.classList.remove('view-in'); void main.offsetWidth; main.classList.add('view-in');
+  if(state.view==='asesmen' && A.phase==='run' && A.mode==='ujian') startTimer();
+  if(state.view==='asesmen' && A.phase==='result' && A.fresh){
+    A.fresh = false;
+    const num = $('#score-num');
+    if(num && !reduced) countUp(num, A.score);
+    if(A.score>=PASS && !reduced) setTimeout(function(){ const rb=$('#score-ring'); if(rb) confetti(rb); }, 350);
+  }
+}
+function updateGrid(){
+  const g = $('#grid'); if(!g) return;
+  g.innerHTML = gridHTML();
+  const rc = $('#result-count');
+  if(rc) rc.textContent = 'Menampilkan '+filteredLessons().length+' dari '+LESSONS.length+' modul';
+  document.querySelectorAll('[data-action="set-level"]').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.level===state.level)); });
+  document.querySelectorAll('[data-action="set-subject"]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.subject===state.subject)); });
+  setupReveal();
+}
+
+/* ================= TIMER ================= */
+function startTimer(){ stopTimer(); paintTimer(); timerId = setInterval(tick, 1000); }
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function tick(){
+  A.remain--; paintTimer();
+  if(A.remain<=0){ toast('Waktu habis — jawaban dikumpulkan otomatis','warn'); finishExam(true); }
+}
+function paintTimer(){
+  const num = $('#timer-num'), box = $('#timer');
+  if(!num||!box) return;
+  num.textContent = fmtTime(A.remain);
+  box.classList.toggle('warn', A.remain<=60 && A.remain>15);
+  box.classList.toggle('danger', A.remain<=15);
+}
+
+/* ================= LOGIKA ASESMEN ================= */
+function startExam(){
+  const bank = BANK[A.level];
+  A.qs = shuffle(bank).map(function(q){
+    const mixed = shuffle(q.opts.map(function(t,i){return {t:t, ok:i===q.a};}));
+    return {subj:q.subj, q:q.q, opts:mixed.map(function(o){return o.t;}), a:mixed.findIndex(function(o){return o.ok;}), why:q.why};
+  });
+  A.i=0; A.max=0; A.ans=A.qs.map(function(){return null;}); A.locked=A.qs.map(function(){return false;});
+  A.remain=EXAM_SECONDS; A.t0=Date.now(); A.used=0; A.confirming=false; A.phase='run';
+  render();
+}
+function syncRunnerMeta(){
+  const rc=$('#run-count'); if(rc) rc.textContent='Soal '+(A.i+1)+' / '+A.qs.length;
+  const tr=$('#run-track'); if(tr) tr.style.width=((A.i+1)/A.qs.length*100)+'%';
+  const dots=$('#dots');
+  if(dots){ const hint=dots.querySelector('.kbd-hint'); dots.innerHTML=dotsHTML(); if(hint) dots.appendChild(hint); }
+  const nb=$('#next-btn');
+  if(nb){
+    const isLast=A.i===A.qs.length-1;
+    nb.disabled = A.mode==='latihan' && A.ans[A.i]==null;
+    nb.innerHTML = (isLast?'Kumpulkan jawaban':'Lanjut')+icon('arrow',17,'ic-arrow');
+  }
+  const foot=document.querySelector('.run-foot');
+  if(foot){
+    const prev=foot.querySelector('[data-action="prev-q"]');
+    if(A.i>0 && !prev){
+      const b=document.createElement('button'); b.type='button'; b.className='btn btn-ghost'; b.dataset.action='prev-q';
+      b.innerHTML=icon('chevL',17)+'Sebelumnya'; foot.insertBefore(b, foot.firstChild);
+    } else if(A.i===0 && prev){ prev.remove(); if(!foot.firstChild || foot.firstChild.nodeType!==1) foot.insertBefore(document.createElement('span'), foot.firstChild); }
+  }
+}
+function renderQuestion(){
+  const box=$('#qbox'); if(!box) return;
+  box.innerHTML=questionHTML();
+  const cs=$('#confirm-slot'); if(cs) cs.innerHTML=''; A.confirming=false;
+  syncRunnerMeta();
+}
+function answer(n){
+  if(A.phase!=='run') return;
+  const i=A.i, q=A.qs[i];
+  if(n<0||n>=q.opts.length) return;
+  if(A.mode==='latihan' && A.locked[i]) return;
+  A.ans[i]=n;
+  const box=$('#qbox'); if(!box) return;
+  const btns=box.querySelectorAll('.opt');
+  btns.forEach(function(b,idx){
+    b.setAttribute('aria-checked', String(idx===n));
+    b.classList.toggle('sel', idx===n && A.mode==='ujian');
+    if(A.mode==='latihan'){
+      A.locked[i]=true;
+      b.disabled=true; b.classList.remove('sel');
+      const mark=b.querySelector('.opt-mark');
+      if(idx===q.a){ b.classList.add('is-correct'); mark.innerHTML=icon('check',16); }
+      else if(idx===n){ b.classList.add('is-wrong'); mark.innerHTML=icon('x',16); }
+      else b.classList.add('dim');
+    }
+  });
+  if(A.mode==='latihan'){
+    const ok=n===q.a, slot=$('#why-slot');
+    if(slot) slot.innerHTML='<div class="why '+(ok?'ok':'bad')+'"><b>'+(ok?'Benar!':'Belum tepat — kunci: '+ABC[q.a]+'. '+esc(q.opts[q.a]))+'</b>'+esc(q.why)+'</div>';
+  }
+  syncRunnerMeta();
+}
+function nextQ(){
+  if(A.phase!=='run') return;
+  if(A.mode==='latihan' && A.ans[A.i]==null) return;
+  if(A.i<A.qs.length-1){ A.i++; A.max=Math.max(A.max,A.i); renderQuestion(); }
+  else finishRequest();
+}
+function prevQ(){ if(A.phase==='run' && A.i>0){ A.i--; renderQuestion(); } }
+function jumpQ(k){
+  if(A.phase!=='run') return;
+  if(A.mode==='latihan' && k>A.max) return;
+  if(k>=0 && k<A.qs.length && k!==A.i){ A.i=k; renderQuestion(); }
+}
+function finishRequest(){
+  const empty=A.ans.filter(function(a){return a==null;}).length;
+  if(empty>0 && !A.confirming){
+    A.confirming=true;
+    const slot=$('#confirm-slot');
+    if(slot) slot.innerHTML='<div class="confirm-bar">'+icon('alert',18)+'<span>Masih ada '+empty+' soal kosong. Kumpulkan sekarang?</span><button type="button" class="btn btn-primary btn-sm" data-action="finish-confirm">Kumpulkan tetap</button><button type="button" class="btn btn-ghost btn-sm" data-action="finish-cancel">Lengkapi dulu</button></div>';
+    return;
+  }
+  finishExam(false);
+}
+function finishExam(auto){
+  stopTimer();
+  const correct=A.qs.filter(function(q,k){return A.ans[k]===q.a;}).length;
+  A.score=Math.round(100*correct/A.qs.length);
+  A.used=A.mode==='ujian' ? EXAM_SECONDS-Math.max(0,A.remain) : Math.round((Date.now()-A.t0)/1000);
+  const before=unlockedIds();
+  history.unshift({d:new Date().toISOString(), level:A.level, mode:A.mode, score:A.score, used:A.used});
+  history=history.slice(0,10);
+  if(bests[A.level]==null || A.score>bests[A.level]) bests[A.level]=A.score;
+  persist();
+  A.phase='result'; A.fresh=true; A.confirming=false;
+  render();
+  window.scrollTo(0,0);
+  notifyBadges(before);
+}
+function notifyBadges(before){
+  const after=unlockedIds();
+  after.forEach(function(id){
+    if(before.indexOf(id)<0){
+      const b=BADGES.find(function(x){return x.id===id;});
+      setTimeout(function(){ toast('Lencana baru terbuka: '+b.name); }, 600);
+    }
+  });
+}
+
+/* ================= EFEK ================= */
+function toast(msg, kind){
+  const box=$('#toasts');
+  while(box.children.length>=3) box.removeChild(box.firstChild);
+  const el=document.createElement('div');
+  el.className='toast'+(kind==='warn'?' warn':'');
+  el.innerHTML=icon(kind==='warn'?'alert':'check',17)+'<span>'+esc(msg)+'</span>';
+  box.appendChild(el);
+  setTimeout(function(){ el.classList.add('out'); setTimeout(function(){ el.remove(); },220); },2600);
+}
+function confetti(originEl){
+  const r=originEl.getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+r.height/2;
+  const colors=['#6744ba','#d8f38d','#2e8f66','#e0a35c','#b99bfc'];
+  const fx=$('#fx');
+  for(let i=0;i<26;i++){
+    const p=document.createElement('span');
+    p.className='confetti';
+    p.style.background=colors[i%colors.length];
+    p.style.left=cx+'px'; p.style.top=cy+'px';
+    fx.appendChild(p);
+    const ang=Math.random()*Math.PI*2, dist=60+Math.random()*130;
+    const dx=Math.cos(ang)*dist, up=-(40+Math.random()*90), down=140+Math.random()*160;
+    const rot=(Math.random()*720-360)+'deg';
+    const anim=p.animate([
+      {transform:'translate(0,0) rotate(0deg)',opacity:1},
+      {transform:'translate('+dx+'px,'+up+'px) rotate('+rot+')',opacity:1,offset:.4},
+      {transform:'translate('+(dx*1.3)+'px,'+down+'px) rotate('+rot+')',opacity:0}
+    ],{duration:1000+Math.random()*600,easing:'cubic-bezier(.2,.6,.3,1)'});
+    anim.onfinish=function(){ p.remove(); };
+  }
+}
+
+/* ================= NAVIGASI ================= */
+function go(view){
+  if(state.view==='asesmen' && A.phase==='run' && view!=='asesmen'){
+    A.phase='setup'; stopTimer(); toast('Asesmen dihentikan — progres tes tidak disimpan','warn');
+  }
+  state.view=view; state.lessonId=null; state.resetAsk=false;
+  render(); window.scrollTo(0,0); main.focus({preventScroll:true});
+}
+function openLesson(id){
+  const l=lessonById(id); if(!l) return;
+  state.backScroll=window.scrollY;
+  state.view='materi'; state.lessonId=id; state.lq={}; state.level=l.level;
+  render(); window.scrollTo(0,0); main.focus({preventScroll:true});
+}
+function backLessons(){
+  state.lessonId=null; render();
+  window.scrollTo(0, state.backScroll||0);
+}
+
+/* ================= EVENTS (delegasi tunggal) ================= */
+document.addEventListener('click', function(e){
+  const el=e.target.closest('[data-action]');
+  if(!el) return;
+  const act=el.dataset.action;
+  switch(act){
+    case 'nav': go(el.dataset.view); break;
+    case 'open-lesson': openLesson(el.dataset.id); break;
+    case 'back-lessons': backLessons(); break;
+    case 'set-level': state.level=+el.dataset.level; updateGrid(); break;
+    case 'set-subject': state.subject=el.dataset.subject; updateGrid(); break;
+    case 'clear-filters': state.query=''; state.subject='ALL'; { const s=$('#search'); if(s) s.value=''; } updateGrid(); break;
+    case 'mark-done': {
+      const id=el.dataset.id, before=unlockedIds();
+      if(done.indexOf(id)<0){ done.push(id); persist(); toast('Modul ditandai selesai'); notifyBadges(before); }
+      const la=$('#lesson-actions'); if(la) la.innerHTML=lessonActions(lessonById(id));
+      syncChip(); break;
+    }
+    case 'undone': {
+      const id=el.dataset.id;
+      done=done.filter(function(x){return x!==id;}); persist(); toast('Modul ditandai belum selesai','warn');
+      const la=$('#lesson-actions'); if(la) la.innerHTML=lessonActions(lessonById(id));
+      syncChip(); break;
+    }
+    case 'lq-answer': {
+      const qi=+el.dataset.q, n=+el.dataset.n;
+      if(state.lq[qi]!==undefined) break;
+      state.lq[qi]=n;
+      const l=lessonById(state.lessonId);
+      const fs=$('#lq-'+qi); if(fs) fs.outerHTML=lqBlock(l,qi);
+      break;
+    }
+    case 'exam-level': A.level=+el.dataset.level; A.phase='setup'; go('asesmen'); break;
+    case 'setup-level': A.level=+el.dataset.level; render(); break;
+    case 'set-mode': A.mode=el.dataset.mode; render(); break;
+    case 'start-exam': startExam(); break;
+    case 'answer': answer(+el.dataset.n); break;
+    case 'next-q': nextQ(); break;
+    case 'prev-q': prevQ(); break;
+    case 'jump': jumpQ(+el.dataset.i); break;
+    case 'finish-confirm': finishExam(false); break;
+    case 'finish-cancel': { A.confirming=false; const cs=$('#confirm-slot'); if(cs) cs.innerHTML=''; break; }
+    case 'retry-exam': startExam(); break;
+    case 'exam-setup': A.phase='setup'; render(); window.scrollTo(0,0); break;
+    case 'reset-request': state.resetAsk=true; { const rs=$('#reset-slot'); if(rs){ state.view='progres'; render(); const z=$('#reset-slot'); if(z) z.scrollIntoView({block:'center',behavior:reduced?'auto':'smooth'}); } break; }
+    case 'reset-cancel': state.resetAsk=false; { const z=$('#reset-slot'); if(z) z.innerHTML='<p>Tersimpan otomatis di peramban ini.</p><button type="button" class="btn btn-danger-ghost btn-sm" data-action="reset-request">'+icon('trash',15)+'Atur ulang progres</button>'; } break;
+    case 'reset-confirm':
+      done=[]; history=[]; bests={}; state.resetAsk=false; persist();
+      toast('Semua progres telah dihapus','warn'); render(); window.scrollTo(0,0);
+      break;
+  }
+});
+document.addEventListener('keydown', function(e){
+  const el=e.target.closest('[data-action="open-lesson"]');
+  if(el && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); openLesson(el.dataset.id); return; }
+  if(e.target.closest('input,textarea,select')) return;
+  if(state.lessonId && e.key==='Escape'){ backLessons(); return; }
+  if(state.view==='asesmen' && A.phase==='run'){
+    if(e.key>='1' && e.key<='4'){ answer(+e.key-1); }
+    else if(e.key==='ArrowRight'){ const nb=$('#next-btn'); if(nb && !nb.disabled) nextQ(); }
+    else if(e.key==='ArrowLeft'){ prevQ(); }
+  }
+});
+document.addEventListener('input', function(e){
+  if(e.target.id==='search'){ state.query=e.target.value; updateGrid(); }
+});
+window.addEventListener('pagehide', stopTimer);
+
+/* ================= INIT ================= */
+loadStore(); buildNav(); paintFootNote(); render();
+})();
+</script>
+</body>
+</html>
