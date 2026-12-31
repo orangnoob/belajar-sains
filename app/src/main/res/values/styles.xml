@@ -1,5 +1,11 @@
 <resources>
-    <style name="Theme.SainsLab" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.SainsLab" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#F8F7FC</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.SainsLab.Startup</item>
+    </style>
+
+    <style name="Theme.SainsLab.Startup" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#6744BA</item>
         <item name="android:windowLightStatusBar">true</item>
